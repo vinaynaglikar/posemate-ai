@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { JointRotationAngles, PhotographyPose3D } from '../types/avatar3D';
 import { storage } from '../services/storage';
-import { Sliders, Save, RotateCcw, Trash2, Check, Sparkles, FolderPlus } from 'lucide-react';
+import { Sliders, Save, RotateCcw, Trash2, Check } from 'lucide-react';
 
 export interface Pose3DEditorProps {
   currentPose: PhotographyPose3D;
@@ -19,16 +19,13 @@ export const Pose3DEditor: React.FC<Pose3DEditorProps> = ({
   const [rotations, setRotations] = useState<JointRotationAngles>(() => ({
     ...currentPose.rotations,
   }));
-
   const [savedPoses, setSavedPoses] = useState<PhotographyPose3D[]>(() =>
     storage.getCustomPoses()
   );
-
   const [isSaving, setIsSaving] = useState(false);
   const [poseName, setPoseName] = useState('');
   const [poseVibe, setPoseVibe] = useState('');
 
-  // Helper to update specific joint rotation in radians
   const handleSliderChange = (
     joint: keyof JointRotationAngles,
     axisIdx: 0 | 1 | 2,
@@ -68,16 +65,16 @@ export const Pose3DEditor: React.FC<Pose3DEditorProps> = ({
       id: `custom-pose-${Date.now()}`,
       name: poseName.trim(),
       category: 'Custom & Creative',
-      description: `User-crafted photography pose with customized joint angles.`,
+      description: 'Custom pose with adjusted joint angles.',
       vibe: poseVibe.trim() || 'Custom aesthetic',
       suggestedEnvironments: ['street', 'garden', 'beach', 'building'],
-      environmentRationale: 'Custom tailored pose created in the 3D Pose Studio.',
+      environmentRationale: 'Custom pose created in the 3D Pose Studio.',
       shotType: 'Full-Body',
-      tags: ['custom', 'creative', 'user-created'],
+      tags: ['custom', 'creative'],
       bodyArrangementText: {
         head: 'Custom head angle and gaze.',
         shoulders: 'Adjusted shoulder lines.',
-        armsAndHands: 'Custom stylized arm positioning.',
+        armsAndHands: 'Custom arm positioning.',
         legsAndFeet: 'Custom leg stance and knee angles.',
         weightDistribution: 'Custom weight balance.',
       },
@@ -103,122 +100,104 @@ export const Pose3DEditor: React.FC<Pose3DEditorProps> = ({
     setSavedPoses(storage.getCustomPoses());
   };
 
+  const sliderConfigs: Array<{
+    label: string;
+    joint: keyof JointRotationAngles;
+    axis: 0 | 1 | 2;
+    min: number;
+    max: number;
+  }> = [
+    { label: 'Head turn', joint: 'head', axis: 1, min: -50, max: 50 },
+    { label: 'Chin nod', joint: 'head', axis: 0, min: -25, max: 25 },
+    { label: 'Torso lean', joint: 'spineUpper', axis: 2, min: -18, max: 18 },
+    { label: 'Left arm spread', joint: 'leftUpperArm', axis: 2, min: 0, max: 80 },
+    { label: 'Left elbow bend', joint: 'leftForearm', axis: 0, min: 0, max: 120 },
+    { label: 'Right arm spread', joint: 'rightUpperArm', axis: 2, min: -80, max: 0 },
+    { label: 'Right elbow bend', joint: 'rightForearm', axis: 0, min: 0, max: 120 },
+    { label: 'Left knee bend', joint: 'leftCalf', axis: 0, min: 0, max: 80 },
+    { label: 'Right knee bend', joint: 'rightCalf', axis: 0, min: 0, max: 80 },
+  ];
+
   return (
     <div
       className={className}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(12px)',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        gap: '16px',
+        backgroundColor: 'var(--bg-card)',
+        borderRadius: '12px',
+        border: '1px solid var(--hairline)',
         padding: '16px',
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#38bdf8',
-            }}
-          >
-            <Sliders size={16} />
-          </div>
+          <Sliders size={16} strokeWidth={1.5} color="var(--text-muted)" />
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-              3D Pose Fine-Tuning Studio
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              Joint angle editor
             </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Adjust joints in real-time & save custom photography poses
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Adjust pose angles and save custom presets
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button
+            type="button"
             onClick={handleResetSliders}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 10px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-            title="Reset joint angles to preset"
+            className="btn-secondary"
+            style={{ height: '32px', padding: '0 10px', fontSize: '12px' }}
+            title="Reset joint angles"
           >
-            <RotateCcw size={12} />
+            <RotateCcw size={14} strokeWidth={1.5} />
             <span>Reset</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsSaving(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              backgroundColor: '#0284c7',
-              border: 'none',
-              color: '#ffffff',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.4)',
-            }}
+            className="btn-primary"
+            style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
           >
-            <Save size={12} />
-            <span>Save Pose</span>
+            <Save size={14} strokeWidth={1.5} />
+            <span>Save</span>
           </button>
         </div>
       </div>
 
-      {/* Save Modal Dialog */}
+      {/* Save Form */}
       {isSaving && (
         <div
           style={{
-            padding: '14px',
-            borderRadius: '12px',
-            backgroundColor: 'rgba(2, 132, 199, 0.15)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
+            padding: '12px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-primary)',
+            border: '1px solid var(--accent-border)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            gap: '8px',
           }}
         >
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
-            Save Custom Photography Pose
+          <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            Save custom pose
           </div>
 
           <input
             type="text"
             value={poseName}
             onChange={(e) => setPoseName(e.target.value)}
-            placeholder="Pose Name (e.g. Elegant Golden Hour Stroll)"
+            placeholder="Pose name"
             style={{
               padding: '8px 12px',
               borderRadius: '8px',
-              backgroundColor: '#0c1220',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#ffffff',
-              fontSize: '12px',
-              outline: 'none',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-primary)',
+              fontSize: '13px',
             }}
           />
 
@@ -226,259 +205,119 @@ export const Pose3DEditor: React.FC<Pose3DEditorProps> = ({
             type="text"
             value={poseVibe}
             onChange={(e) => setPoseVibe(e.target.value)}
-            placeholder="Vibe / Aesthetic (e.g. Candid, High-fashion, Carefree)"
+            placeholder="Style or mood"
             style={{
               padding: '8px 12px',
               borderRadius: '8px',
-              backgroundColor: '#0c1220',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#ffffff',
-              fontSize: '12px',
-              outline: 'none',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-primary)',
+              fontSize: '13px',
             }}
           />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
             <button
+              type="button"
               onClick={() => setIsSaving(false)}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '6px',
-                backgroundColor: 'transparent',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#cbd5e1',
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
+              className="btn-secondary"
+              style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
             >
               Cancel
             </button>
             <button
+              type="button"
               onClick={handleSavePose}
               disabled={!poseName.trim()}
+              className="btn-accent"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '6px',
-                backgroundColor: poseName.trim() ? '#10b981' : '#64748b',
-                border: 'none',
-                color: '#ffffff',
+                height: '32px',
+                padding: '0 12px',
                 fontSize: '12px',
-                fontWeight: 700,
+                opacity: poseName.trim() ? 1 : 0.45,
                 cursor: poseName.trim() ? 'pointer' : 'not-allowed',
               }}
             >
-              <Check size={14} />
-              <span>Confirm & Save</span>
+              <Check size={14} strokeWidth={1.5} />
+              <span>Save pose</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Joint Sliders Grid */}
+      {/* Joint Sliders */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: '12px',
-          maxHeight: '260px',
+          maxHeight: '280px',
           overflowY: 'auto',
           paddingRight: '4px',
         }}
       >
-        {/* Head: Yaw */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Head Turn (Yaw)</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('head', 1)}°</span>
+        {sliderConfigs.map((cfg) => (
+          <div key={`${cfg.joint}-${cfg.axis}`} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <span>{cfg.label}</span>
+              <span className="mono-num" style={{ color: 'var(--accent)', fontWeight: 500 }}>
+                {getDeg(cfg.joint, cfg.axis)}°
+              </span>
+            </div>
+            <input
+              type="range"
+              min={cfg.min}
+              max={cfg.max}
+              value={getDeg(cfg.joint, cfg.axis)}
+              onChange={(e) => handleSliderChange(cfg.joint, cfg.axis, Number(e.target.value))}
+              style={{ accentColor: 'var(--accent)', cursor: 'pointer' }}
+            />
           </div>
-          <input
-            type="range"
-            min="-50"
-            max="50"
-            value={getDeg('head', 1)}
-            onChange={(e) => handleSliderChange('head', 1, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Head: Pitch (Chin nod) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Chin Nod (Pitch)</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('head', 0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="-25"
-            max="25"
-            value={getDeg('head', 0)}
-            onChange={(e) => handleSliderChange('head', 0, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Torso Lean */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Torso Lean</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('spineUpper', 2)}°</span>
-          </div>
-          <input
-            type="range"
-            min="-18"
-            max="18"
-            value={getDeg('spineUpper', 2)}
-            onChange={(e) => handleSliderChange('spineUpper', 2, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Left Arm: Abduction / Spread */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Left Arm Spread</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('leftUpperArm', 2)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="80"
-            value={getDeg('leftUpperArm', 2)}
-            onChange={(e) => handleSliderChange('leftUpperArm', 2, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Left Elbow: Flexion */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Left Elbow Bend</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('leftForearm', 0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="120"
-            value={getDeg('leftForearm', 0)}
-            onChange={(e) => handleSliderChange('leftForearm', 0, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Right Arm: Abduction / Spread */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Right Arm Spread</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('rightUpperArm', 2)}°</span>
-          </div>
-          <input
-            type="range"
-            min="-80"
-            max="0"
-            value={getDeg('rightUpperArm', 2)}
-            onChange={(e) => handleSliderChange('rightUpperArm', 2, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Right Elbow: Flexion */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Right Elbow Bend</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('rightForearm', 0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="120"
-            value={getDeg('rightForearm', 0)}
-            onChange={(e) => handleSliderChange('rightForearm', 0, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Left Knee Bend */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Left Knee Bend</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('leftCalf', 0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="80"
-            value={getDeg('leftCalf', 0)}
-            onChange={(e) => handleSliderChange('leftCalf', 0, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
-
-        {/* Right Knee Bend */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1' }}>
-            <span>Right Knee Bend</span>
-            <span style={{ color: '#38bdf8', fontWeight: 600 }}>{getDeg('rightCalf', 0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="80"
-            value={getDeg('rightCalf', 0)}
-            onChange={(e) => handleSliderChange('rightCalf', 0, Number(e.target.value))}
-            style={{ accentColor: '#38bdf8', cursor: 'pointer' }}
-          />
-        </div>
+        ))}
       </div>
 
-      {/* Saved Custom Poses Section */}
+      {/* Saved Custom Poses */}
       {savedPoses.length > 0 && (
-        <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '10px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: '6px' }}>
-            My Saved Custom Poses ({savedPoses.length})
+        <div style={{ borderTop: '1px solid var(--hairline)', paddingTop: '12px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+            Saved custom poses ({savedPoses.length})
           </div>
 
-          <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px' }}>
+          <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
             {savedPoses.map((p) => (
               <div
                 key={p.id}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '8px',
                   padding: '6px 10px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: 'var(--bg-primary)',
+                  border: '1px solid var(--hairline)',
                   whiteSpace: 'nowrap',
                 }}
               >
-                <span
+                <button
+                  type="button"
                   onClick={() => {
                     setRotations(p.rotations);
                     onUpdatePoseRotations(p.rotations);
                   }}
-                  style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 600, cursor: 'pointer' }}
-                  title="Load Pose"
+                  style={{ fontSize: '12px', color: 'var(--text-primary)', fontWeight: 500 }}
+                  title="Load pose"
                 >
                   {p.name}
-                </span>
+                </button>
 
                 <button
+                  type="button"
                   onClick={() => handleDeletePose(p.id)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#94a3b8',
-                    cursor: 'pointer',
-                    padding: '2px',
-                    display: 'flex',
-                  }}
-                  title="Delete Pose"
+                  style={{ color: 'var(--text-muted)', display: 'flex', padding: '2px' }}
+                  title="Delete pose"
+                  aria-label={`Delete ${p.name}`}
                 >
-                  <Trash2 size={12} color="#ef4444" />
+                  <Trash2 size={14} strokeWidth={1.5} />
                 </button>
               </div>
             ))}
@@ -488,4 +327,3 @@ export const Pose3DEditor: React.FC<Pose3DEditorProps> = ({
     </div>
   );
 };
-

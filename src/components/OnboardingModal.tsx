@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react';
+import { Camera, Compass, CheckCircle2, ArrowRight, X } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface OnboardingModalProps {
@@ -14,25 +14,25 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onDismiss }) =
 
   const steps = [
     {
-      title: 'Pick a Photogenic Pose',
+      title: 'Pick a pose for your setting',
       description:
-        'Browse curated poses for casual street, cafe, full-body, or corporate styles. Or use "Scan Surroundings" to let AI recommend poses tailored to your background.',
-      icon: <Sparkles size={36} color="#38bdf8" />,
-      tag: 'Step 1 of 3',
+        'Browse poses by location and mobility level, or scan your surroundings to match poses to nearby walls, benches, and light.',
+      icon: <Compass size={22} strokeWidth={1.5} color="var(--accent)" />,
+      tag: '1 / 3',
     },
     {
-      title: 'Align in Camera View',
+      title: 'Align inside the live frame',
       description:
-        'Step in front of your camera. Adaptive ghost guides scale directly to your torso while voice coach speaks gentle corrections to perfect your posture.',
-      icon: <Camera size={36} color="#10b981" />,
-      tag: 'Step 2 of 3',
+        'Step in front of your camera. Ghost guides scale to your proportions while optional voice cues help adjust your shoulders, head, and hands.',
+      icon: <Camera size={22} strokeWidth={1.5} color="var(--text-primary)" />,
+      tag: '2 / 3',
     },
     {
-      title: 'Hold for Auto-Capture',
+      title: 'Hold for shutter lock',
       description:
-        'When your pose locks green, hold still for 2 seconds! The shutter fires automatically with screen flash. Instant AI Photo Critic then rates your composition.',
-      icon: <CheckCircle2 size={36} color="#fbbf24" />,
-      tag: 'Step 3 of 3',
+        'When your alignment turns green, hold steady for two seconds for hands-free capture and an instant Photo Critic breakdown.',
+      icon: <CheckCircle2 size={22} strokeWidth={1.5} color="var(--positive)" />,
+      tag: '3 / 3',
     },
   ];
 
@@ -50,13 +50,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onDismiss }) =
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to PoseMate AI"
+      aria-label="PoseMate AI quick start"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 120,
-        backgroundColor: 'rgba(0, 0, 0, 0.85)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: 'var(--bg-scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -65,14 +64,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onDismiss }) =
     >
       <div
         ref={modalRef}
+        className="vf-brackets"
         style={{
-          backgroundColor: '#0c101c',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-xl)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline-strong)',
+          borderRadius: '16px',
           width: '100%',
-          maxWidth: '460px',
-          padding: '28px',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+          maxWidth: '440px',
+          padding: '28px 24px 24px',
+          boxShadow: 'var(--shadow-float)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -80,49 +80,47 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onDismiss }) =
           position: 'relative',
         }}
       >
-        {/* Skip / Close button */}
         <button
+          type="button"
           onClick={onDismiss}
-          aria-label="Skip onboarding"
+          aria-label="Close guide"
           style={{
             position: 'absolute',
             top: '16px',
             right: '16px',
-            background: 'transparent',
-            border: 'none',
+            width: '32px',
+            height: '32px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-raised)',
+            border: '1px solid var(--hairline)',
             color: 'var(--text-secondary)',
-            cursor: 'pointer',
-            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          <X size={20} />
+          <X size={16} strokeWidth={1.5} />
         </button>
 
-        {/* Step Badge */}
         <span
+          className="mono-num"
           style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            color: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.12)',
-            padding: '4px 12px',
-            borderRadius: '12px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            marginBottom: '18px',
+            fontSize: '12px',
+            fontWeight: 500,
+            color: 'var(--text-muted)',
+            marginBottom: '20px',
           }}
         >
           {activeStep.tag}
         </span>
 
-        {/* Big Icon */}
         <div
           style={{
-            width: '72px',
-            height: '72px',
-            borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            width: '56px',
+            height: '56px',
+            borderRadius: '12px',
+            backgroundColor: 'var(--bg-primary)',
+            border: '1px solid var(--hairline)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -132,51 +130,48 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onDismiss }) =
           {activeStep.icon}
         </div>
 
-        {/* Title */}
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', marginBottom: '10px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
           {activeStep.title}
         </h2>
 
-        {/* Description */}
         <p
           style={{
             fontSize: '14px',
             color: 'var(--text-secondary)',
-            lineHeight: '1.6',
-            marginBottom: '26px',
-            maxWidth: '380px',
+            lineHeight: 1.55,
+            marginBottom: '24px',
+            maxWidth: '360px',
           }}
         >
           {activeStep.description}
         </p>
 
-        {/* Step Dots */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
+        {/* Step Indicators */}
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '24px' }}>
           {steps.map((_, idx) => (
             <div
               key={idx}
               style={{
-                width: currentStep === idx ? '24px' : '8px',
-                height: '8px',
+                width: currentStep === idx ? '20px' : '6px',
+                height: '6px',
                 borderRadius: '4px',
-                backgroundColor: currentStep === idx ? '#3b82f6' : 'rgba(255, 255, 255, 0.2)',
-                transition: 'all 0.25s ease',
+                backgroundColor: currentStep === idx ? 'var(--accent)' : 'var(--hairline-strong)',
+                transition: 'background-color var(--dur-fast) var(--ease)',
               }}
             />
           ))}
         </div>
 
-        {/* Action Button */}
         <button
+          type="button"
           onClick={handleNext}
           className="btn-primary"
-          style={{ width: '100%', padding: '12px', fontSize: '15px' }}
+          style={{ width: '100%' }}
         >
-          <span>{currentStep === steps.length - 1 ? "Let's Pose!" : 'Next Step'}</span>
-          <ArrowRight size={18} />
+          <span>{currentStep === steps.length - 1 ? 'Start coaching' : 'Next'}</span>
+          <ArrowRight size={16} strokeWidth={1.5} />
         </button>
       </div>
     </div>
   );
 };
-

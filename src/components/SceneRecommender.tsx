@@ -1,5 +1,21 @@
 import React, { useState } from 'react';
-import { Sparkles, Camera, Layers } from 'lucide-react';
+import {
+  Camera,
+  Layers,
+  Coffee,
+  Building2,
+  Waves,
+  Trees,
+  Landmark,
+  Footprints,
+  Square,
+  Home,
+  Aperture,
+  Utensils,
+  Flower2,
+  Mountain,
+  ScanLine,
+} from 'lucide-react';
 import { SCENE_CATEGORIES, POSE_DATABASE } from '../data/poses';
 import { EnvironmentElement, PoseItem, SceneType } from '../types';
 import { PoseCard } from './PoseCard';
@@ -12,6 +28,21 @@ interface SceneRecommenderProps {
   onOpenEnvironmentScanner?: () => void;
 }
 
+const SCENE_ICONS: Record<SceneType, React.ReactNode> = {
+  cafe: <Coffee size={16} strokeWidth={1.5} />,
+  street: <Building2 size={16} strokeWidth={1.5} />,
+  beach: <Waves size={16} strokeWidth={1.5} />,
+  park: <Trees size={16} strokeWidth={1.5} />,
+  landmark: <Landmark size={16} strokeWidth={1.5} />,
+  staircase: <Footprints size={16} strokeWidth={1.5} />,
+  wall: <Square size={16} strokeWidth={1.5} />,
+  indoor: <Home size={16} strokeWidth={1.5} />,
+  studio: <Aperture size={16} strokeWidth={1.5} />,
+  restaurant: <Utensils size={16} strokeWidth={1.5} />,
+  garden: <Flower2 size={16} strokeWidth={1.5} />,
+  outdoor: <Mountain size={16} strokeWidth={1.5} />,
+};
+
 export const SceneRecommender: React.FC<SceneRecommenderProps> = ({
   onSelectPose,
   onOpenDetails,
@@ -23,16 +54,15 @@ export const SceneRecommender: React.FC<SceneRecommenderProps> = ({
   const [selectedElement, setSelectedElement] = useState<EnvironmentElement | 'all'>('all');
 
   const availableElements: { id: EnvironmentElement | 'all'; label: string }[] = [
-    { id: 'all', label: 'All Elements' },
-    { id: 'bench', label: '🪑 Bench / Chair' },
-    { id: 'wall', label: '🧱 Wall to Lean On' },
-    { id: 'stairs', label: '🪜 Stairs / Steps' },
-    { id: 'railing', label: '🛡️ Railing' },
-    { id: 'open_space', label: '🚶 Open Space' },
-    { id: 'table', label: '☕ Table' },
+    { id: 'all', label: 'All props' },
+    { id: 'bench', label: 'Bench or chair' },
+    { id: 'wall', label: 'Wall' },
+    { id: 'stairs', label: 'Stairs' },
+    { id: 'railing', label: 'Railing' },
+    { id: 'open_space', label: 'Open space' },
+    { id: 'table', label: 'Table' },
   ];
 
-  // Filter poses by selected scene and optional element
   const recommendedPoses = POSE_DATABASE.filter((pose) => {
     const matchesScene = pose.sceneCompat.includes(selectedScene);
     if (!matchesScene) return false;
@@ -42,165 +72,137 @@ export const SceneRecommender: React.FC<SceneRecommenderProps> = ({
     return true;
   });
 
+  const activeSceneName = SCENE_CATEGORIES.find((s) => s.id === selectedScene)?.name;
+
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-      {/* Hero Header */}
+    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
+      {/* Header */}
       <div style={{ marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-          <div style={{
-            padding: '4px 10px',
-            borderRadius: 'var(--radius-full)',
-            backgroundColor: 'rgba(59, 130, 246, 0.15)',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '12px',
-            fontWeight: 700,
-            color: '#60a5fa',
-          }}>
-            <Sparkles size={14} />
-            <span>Scene-Aware Posing</span>
-          </div>
-        </div>
-        <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
-          Where Are You Taking Photos?
+        <h1 style={{ fontSize: '28px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
+          Scene pose finder
         </h1>
-        <p style={{ fontSize: '15px', color: 'var(--text-secondary)', maxWidth: '650px' }}>
-          Select your surroundings and available props. PoseMate AI matches natural poses that interact harmoniously with your background.
+        <p style={{ fontSize: '15px', color: 'var(--text-secondary)', maxWidth: '600px' }}>
+          Pick your setting and available props to filter poses that work naturally with the space around you.
         </p>
       </div>
 
-      {/* AI Surroundings Scanner Callout Banner */}
+      {/* Scanner Callout */}
       {onOpenEnvironmentScanner && (
         <div style={{
-          background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.15))',
-          border: '1px solid rgba(168, 85, 247, 0.35)',
-          borderRadius: 'var(--radius-lg)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline)',
+          borderRadius: '12px',
           padding: '16px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           marginBottom: '24px',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '16px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #a855f7, #ec4899)',
+              width: '40px',
+              height: '40px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#ffffff',
+              color: 'var(--accent)',
+              flexShrink: 0,
             }}>
-              <Camera size={20} />
+              <Camera size={18} strokeWidth={1.5} />
             </div>
             <div>
-              <div style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-                Want AI to automatically detect your surroundings?
+              <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                Detect props from a photo of your location
               </div>
               <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                Point your camera or upload a photo of your environment to detect motorcycles, stairs, walls, benches & lighting.
+                Point your camera or upload a background shot to identify walls, stairs, benches, and light direction.
               </div>
             </div>
           </div>
           <button
+            type="button"
             onClick={onOpenEnvironmentScanner}
-            className="btn-primary"
-            style={{
-              background: 'linear-gradient(135deg, #a855f7, #3b82f6)',
-              padding: '10px 18px',
-              fontSize: '13px',
-            }}
+            className="btn-secondary"
           >
-            <Sparkles size={16} />
-            <span>Launch AI Environment Scanner</span>
+            <ScanLine size={16} strokeWidth={1.5} />
+            <span>Open scene scanner</span>
           </button>
         </div>
       )}
 
-      {/* Scene Category Pills */}
+      {/* Scene Categories */}
       <div style={{
         display: 'flex',
         gap: '8px',
         overflowX: 'auto',
         paddingBottom: '12px',
-        marginBottom: '20px',
+        marginBottom: '16px',
       }}>
         {SCENE_CATEGORIES.map((scene) => {
           const isSelected = selectedScene === scene.id;
           return (
             <button
               key={scene.id}
+              type="button"
               onClick={() => setSelectedScene(scene.id)}
-              style={{
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '10px 16px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                border: isSelected ? '1px solid #3b82f6' : '1px solid var(--border-subtle)',
-                color: isSelected ? '#ffffff' : 'var(--text-secondary)',
-                cursor: 'pointer',
-                boxShadow: isSelected ? '0 0 16px rgba(59, 130, 246, 0.3)' : 'none',
-              }}
+              className={`pm-chip ${isSelected ? 'active' : ''}`}
+              style={{ flexShrink: 0, height: '36px', padding: '0 12px' }}
             >
-              <span style={{ fontSize: '18px' }}>{scene.icon}</span>
-              <span style={{ fontSize: '13px', fontWeight: 600 }}>{scene.name}</span>
+              <span style={{ color: isSelected ? 'var(--accent)' : 'var(--text-muted)', display: 'inline-flex' }}>
+                {SCENE_ICONS[scene.id] || <Layers size={16} strokeWidth={1.5} />}
+              </span>
+              <span>{scene.name}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Environmental Elements Filter */}
+      {/* Surrounding Props Filter */}
       <div style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-md)',
-        padding: '14px 18px',
-        marginBottom: '28px',
+        backgroundColor: 'var(--bg-card)',
+        border: '1px solid var(--hairline)',
+        borderRadius: '12px',
+        padding: '12px 16px',
+        marginBottom: '24px',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         gap: '12px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>
-          <Layers size={15} />
-          <span>Surrounding Props:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>
+          <Layers size={16} strokeWidth={1.5} />
+          <span>Props</span>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {availableElements.map((elem) => (
-            <button
-              key={elem.id}
-              onClick={() => setSelectedElement(elem.id)}
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                padding: '6px 12px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: selectedElement === elem.id ? '#3b82f6' : 'rgba(255, 255, 255, 0.05)',
-                border: selectedElement === elem.id ? '1px solid #60a5fa' : '1px solid var(--border-subtle)',
-                color: selectedElement === elem.id ? '#ffffff' : 'var(--text-secondary)',
-              }}
-            >
-              {elem.label}
-            </button>
-          ))}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          {availableElements.map((elem) => {
+            const isSelected = selectedElement === elem.id;
+            return (
+              <button
+                key={elem.id}
+                type="button"
+                onClick={() => setSelectedElement(elem.id)}
+                className={`pm-chip ${isSelected ? 'active' : ''}`}
+                style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
+              >
+                {elem.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Recommended Poses Grid */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff' }}>
-            Recommended Poses for {SCENE_CATEGORIES.find((s) => s.id === selectedScene)?.name}
-            <span style={{ fontSize: '13px', color: 'var(--text-muted)', marginLeft: '8px', fontWeight: 500 }}>
-              ({recommendedPoses.length} suitable)
+          <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            {activeSceneName}{' '}
+            <span className="mono-num" style={{ fontSize: '13px', color: 'var(--text-muted)', marginLeft: '6px' }}>
+              {recommendedPoses.length}
             </span>
           </h2>
         </div>
@@ -208,20 +210,20 @@ export const SceneRecommender: React.FC<SceneRecommenderProps> = ({
         {recommendedPoses.length === 0 ? (
           <div style={{
             textAlign: 'center',
-            padding: '40px 20px',
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px dashed var(--border-subtle)',
+            padding: '40px 24px',
+            backgroundColor: 'var(--bg-card)',
+            borderRadius: '12px',
+            border: '1px solid var(--hairline)',
           }}>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-              No poses found matching this specific prop in this scene. Try switching the prop filter to "All Elements".
+              No poses match this prop in {activeSceneName}. Switch props to All props to see every option.
             </p>
           </div>
         ) : (
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '18px',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(276px, 1fr))',
+            gap: '16px',
           }}>
             {recommendedPoses.map((pose) => (
               <PoseCard

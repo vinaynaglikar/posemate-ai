@@ -17,11 +17,11 @@ export const CameraController: React.FC<CameraControllerProps> = ({
 }) => {
   const presets: { id: CameraViewPreset; label: string; iconDesc: string }[] = [
     { id: 'front', label: 'Front', iconDesc: 'Straight frontal view' },
-    { id: 'threeQuarterLeft', label: '3/4 Left', iconDesc: 'Classic three-quarter portrait perspective' },
-    { id: 'threeQuarterRight', label: '3/4 Right', iconDesc: 'Opposite three-quarter view' },
-    { id: 'sideLeft', label: 'Profile', iconDesc: 'Clean 90-degree side silhouette' },
+    { id: 'threeQuarterLeft', label: '3/4 left', iconDesc: 'Three-quarter portrait perspective' },
+    { id: 'threeQuarterRight', label: '3/4 right', iconDesc: 'Opposite three-quarter view' },
+    { id: 'sideLeft', label: 'Profile', iconDesc: '90-degree side silhouette' },
     { id: 'back', label: 'Rear', iconDesc: 'Back composition' },
-    { id: 'topDown', label: 'High Angle', iconDesc: 'Elevated cinematic top-down view' },
+    { id: 'topDown', label: 'High angle', iconDesc: 'Elevated top-down view' },
   ];
 
   return (
@@ -33,16 +33,17 @@ export const CameraController: React.FC<CameraControllerProps> = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: '8px',
-        padding: '10px 14px',
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(10px)',
+        padding: '12px 16px',
+        backgroundColor: 'var(--bg-card)',
         borderRadius: '12px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--hairline)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-        <Compass size={15} color="#38bdf8" />
-        <span style={{ fontSize: '12px', fontWeight: 700, color: '#e2e8f0' }}>3D Camera Angles:</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <Compass size={16} strokeWidth={1.5} color="var(--text-muted)" />
+        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)' }}>
+          Camera angle
+        </span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -51,17 +52,17 @@ export const CameraController: React.FC<CameraControllerProps> = ({
           return (
             <button
               key={p.id}
+              type="button"
               onClick={() => onSelectPreset(p.id)}
               style={{
-                padding: '5px 10px',
+                height: '32px',
+                padding: '0 10px',
                 borderRadius: '8px',
                 fontSize: '12px',
-                fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#ffffff' : '#94a3b8',
-                backgroundColor: isActive ? 'rgba(2, 132, 199, 0.85)' : 'rgba(255, 255, 255, 0.04)',
-                border: isActive ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.06)',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
+                fontWeight: 500,
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                backgroundColor: isActive ? 'var(--bg-raised)' : 'transparent',
+                border: isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
               }}
               title={p.iconDesc}
             >
@@ -71,24 +72,25 @@ export const CameraController: React.FC<CameraControllerProps> = ({
         })}
 
         <button
+          type="button"
           onClick={onReset}
           style={{
+            height: '32px',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            padding: '5px 10px',
+            gap: '6px',
+            padding: '0 10px',
             borderRadius: '8px',
             fontSize: '12px',
-            fontWeight: 600,
-            color: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.12)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            cursor: 'pointer',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
+            backgroundColor: 'var(--bg-raised)',
+            border: '1px solid var(--hairline)',
             marginLeft: '4px',
           }}
-          title="Reset to Default 3/4 Perspective"
+          title="Reset to default 3/4 view"
         >
-          <RotateCw size={12} />
+          <RotateCw size={14} strokeWidth={1.5} />
           <span>Reset</span>
         </button>
       </div>

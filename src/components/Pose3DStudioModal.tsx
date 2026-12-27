@@ -7,7 +7,7 @@ import { PoseFeedback } from './PoseFeedback';
 import { EnvironmentPoseSuggestions } from './EnvironmentPoseSuggestions';
 import { AvatarCustomizer } from './AvatarCustomizer';
 import { Pose3DEditor } from './Pose3DEditor';
-import { X, Sparkles, Check } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { LandmarkPoint, PoseItem, PoseMatchResult } from '../types';
 import { mapMatchResultToRigFeedback } from '../services/poseFeedbackMapper';
 import { resolve3DPose } from '../services/pose3DResolver';
@@ -39,7 +39,6 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Real-time or simulated feedback
   const liveFeedbackMap = mapMatchResultToRigFeedback(liveMatchResult);
 
   const handleSelect3DPose = (p3d: PhotographyPose3D) => {
@@ -48,7 +47,6 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
 
   const handleApply = () => {
     if (onApplyPoseToCamera) {
-      // Find matching PoseItem or construct one
       const matchingPoseItem: PoseItem = {
         id: selected3DPose.id,
         name: selected3DPose.name,
@@ -95,14 +93,21 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
     }
   };
 
+  const studioTabs: Array<{ id: typeof activeTab; label: string }> = [
+    { id: 'poses', label: 'Presets' },
+    { id: 'environment', label: 'Surroundings' },
+    { id: 'customizer', label: 'Appearance' },
+    { id: 'editor', label: 'Joint editor' },
+    { id: 'feedback', label: 'Alignment' },
+  ];
+
   return (
     <div
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 100,
-        backgroundColor: 'rgba(5, 8, 15, 0.88)',
-        backdropFilter: 'blur(16px)',
+        backgroundColor: 'var(--bg-scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -111,130 +116,87 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="3D Pose Studio"
         style={{
           width: '100%',
-          maxWidth: '1100px',
+          maxWidth: '1120px',
           maxHeight: '94vh',
-          backgroundColor: '#0c1220',
-          borderRadius: '20px',
-          border: '1px solid rgba(56, 189, 248, 0.25)',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.15)',
+          backgroundColor: 'var(--bg-card)',
+          borderRadius: '16px',
+          border: '1px solid var(--hairline-strong)',
+          boxShadow: 'var(--shadow-float)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Top Header */}
+        {/* Header */}
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid var(--hairline)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #0284c7, #6366f1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 16px rgba(56, 189, 248, 0.4)',
-              }}
-            >
-              <Sparkles size={18} color="#ffffff" />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#ffffff' }}>
-                  Dynamic 3D Pose Studio
-                </h3>
-                <span
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                    color: '#38bdf8',
-                    border: '1px solid rgba(56, 189, 248, 0.4)',
-                  }}
-                >
-                  360° RIGGED AVATAR
-                </span>
-              </div>
-              <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>
-                Rotate, zoom, test camera angles, and inspect photography poses in interactive 3D
-              </p>
-            </div>
+          <div>
+            <h3 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              3D Pose Studio
+            </h3>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Orbit, adjust camera perspective, and inspect target posture in 3D
+            </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              onClick={handleApply}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: '10px',
-                backgroundColor: '#0284c7',
-                border: 'none',
-                color: '#ffffff',
-                fontSize: '13px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
-              }}
-            >
-              <Check size={16} />
-              <span>Use in Camera Coach</span>
+            <button type="button" onClick={handleApply} className="btn-primary" style={{ height: '36px' }}>
+              <Check size={16} strokeWidth={1.5} />
+              <span>Use in live coach</span>
             </button>
 
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Close 3D studio"
               style={{
                 width: '36px',
                 height: '36px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#ffffff',
+                borderRadius: '8px',
+                backgroundColor: 'var(--bg-raised)',
+                border: '1px solid var(--hairline)',
+                color: 'var(--text-secondary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
               }}
             >
-              <X size={18} />
+              <X size={16} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        {/* Modal Main Body (2 Columns on Desktop) */}
+        {/* Body */}
         <div
+          className="pm-studio-grid"
           style={{
             flex: 1,
-            display: 'grid',
-            gridTemplateColumns: 'minmax(320px, 1.25fr) minmax(300px, 1fr)',
+            gap: 0,
             overflow: 'hidden',
           }}
         >
-          {/* Left Column: 3D Human Avatar Viewport */}
+          {/* Left: 3D Stage */}
           <div
             style={{
               position: 'relative',
-              backgroundColor: '#090d16',
+              backgroundColor: 'var(--bg-deep)',
               display: 'flex',
               flexDirection: 'column',
-              borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRight: '1px solid var(--hairline)',
               minHeight: '380px',
             }}
           >
@@ -256,8 +218,7 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
               />
             </div>
 
-            {/* Bottom Camera Toolbar */}
-            <div style={{ padding: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ padding: '12px', borderTop: '1px solid var(--hairline)', backgroundColor: 'var(--bg-card)' }}>
               <CameraController
                 activePreset={cameraPreset}
                 onSelectPreset={setCameraPreset}
@@ -266,142 +227,62 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Controls, Environment & Pose Feedback */}
+          {/* Right: Controls */}
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               overflowY: 'auto',
-              maxHeight: 'calc(94vh - 70px)',
+              maxHeight: 'calc(94vh - 72px)',
               padding: '16px',
-              gap: '14px',
+              gap: '12px',
             }}
           >
-            {/* View Mode Navigation Tabs */}
             <div
               style={{
                 display: 'flex',
                 gap: '4px',
                 padding: '4px',
-                backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'var(--bg-primary)',
+                borderRadius: '10px',
+                border: '1px solid var(--hairline)',
                 flexWrap: 'wrap',
               }}
             >
-              <button
-                onClick={() => setActiveTab('poses')}
-                style={{
-                  flex: 1,
-                  minWidth: '85px',
-                  padding: '7px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: activeTab === 'poses' ? '#ffffff' : '#94a3b8',
-                  backgroundColor: activeTab === 'poses' ? '#0284c7' : 'transparent',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                10 Poses
-              </button>
-
-              <button
-                onClick={() => setActiveTab('environment')}
-                style={{
-                  flex: 1,
-                  minWidth: '85px',
-                  padding: '7px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: activeTab === 'environment' ? '#ffffff' : '#94a3b8',
-                  backgroundColor: activeTab === 'environment' ? '#a855f7' : 'transparent',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                Surroundings
-              </button>
-
-              <button
-                onClick={() => setActiveTab('customizer')}
-                style={{
-                  flex: 1,
-                  minWidth: '85px',
-                  padding: '7px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: activeTab === 'customizer' ? '#ffffff' : '#94a3b8',
-                  backgroundColor: activeTab === 'customizer' ? '#0891b2' : 'transparent',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                Avatar Style
-              </button>
-
-              <button
-                onClick={() => setActiveTab('editor')}
-                style={{
-                  flex: 1,
-                  minWidth: '85px',
-                  padding: '7px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: activeTab === 'editor' ? '#ffffff' : '#94a3b8',
-                  backgroundColor: activeTab === 'editor' ? '#8b5cf6' : 'transparent',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                Pose Editor
-              </button>
-
-              <button
-                onClick={() => setActiveTab('feedback')}
-                style={{
-                  flex: 1,
-                  minWidth: '85px',
-                  padding: '7px',
-                  borderRadius: '8px',
-                  border: 'none',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: activeTab === 'feedback' ? '#ffffff' : '#94a3b8',
-                  backgroundColor: activeTab === 'feedback' ? '#10b981' : 'transparent',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                Pose Matcher
-              </button>
+              {studioTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    style={{
+                      flex: 1,
+                      minWidth: '80px',
+                      height: '32px',
+                      padding: '0 8px',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      backgroundColor: isActive ? 'var(--bg-raised)' : 'transparent',
+                      border: isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Tab 1: 10 Photography Poses */}
             {activeTab === 'poses' && (
-              <PoseController
-                currentPose={selected3DPose}
-                onSelectPose={handleSelect3DPose}
-              />
+              <PoseController currentPose={selected3DPose} onSelectPose={handleSelect3DPose} />
             )}
 
-            {/* Tab 2: Environment-Aware Suggestions */}
             {activeTab === 'environment' && (
-              <EnvironmentPoseSuggestions
-                selectedPose={selected3DPose}
-                onSelectPose={handleSelect3DPose}
-              />
+              <EnvironmentPoseSuggestions selectedPose={selected3DPose} onSelectPose={handleSelect3DPose} />
             )}
 
-            {/* Tab 3: Avatar Themes & Proportions */}
             {activeTab === 'customizer' && (
               <AvatarCustomizer
                 currentTheme={avatarTheme}
@@ -413,7 +294,6 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
               />
             )}
 
-            {/* Tab 4: 3D Pose Editor */}
             {activeTab === 'editor' && (
               <Pose3DEditor
                 currentPose={selected3DPose}
@@ -424,14 +304,13 @@ export const Pose3DStudioModal: React.FC<Pose3DStudioModalProps> = ({
               />
             )}
 
-            {/* Tab 5: Real-Time Joint Feedback */}
             {activeTab === 'feedback' && (
               <PoseFeedback
                 overallScore={liveMatchResult?.overallScore ?? 78}
                 isMatched={liveMatchResult?.isMatched ?? false}
                 primaryCorrection={
                   liveMatchResult?.primaryCorrection ||
-                  'Turn shoulders slightly at 45° angle to the lens for ideal depth.'
+                  'Turn shoulders 45 degrees toward the key light for natural depth.'
                 }
                 feedbackMap={liveFeedbackMap}
               />

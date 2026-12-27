@@ -232,18 +232,18 @@ export class AIConversationService {
 
     if (topMatch && topMatch.score > 15) {
       return {
-        text: `Based on your request, **"${topPose.name}"** is an ideal match! ${topPose.description}
-\n\n**Quick Direction:**
+        text: `Based on your request, **"${topPose.name}"** fits well. ${topPose.description}
+\n\n**Direction**
 • **Body:** ${topPose.bodyArrangement.head}; ${topPose.bodyArrangement.shoulders}
 • **Hands:** ${topPose.bodyArrangement.armsAndHands}
-• **Camera Advice:** ${topPose.cameraAdvice.angle}, shot from ${topPose.cameraAdvice.height}.`,
+• **Camera:** ${topPose.cameraAdvice.angle}, shot from ${topPose.cameraAdvice.height}.`,
         suggestedPose: topPose,
       };
     }
 
     return {
-      text: `Try **"${topPose.name}"** (${topPose.category})! It creates effortless visual lines: ${topPose.description}
-\n\nTap the button below to load it into the Live Camera Coach with real-time alignment guides.`,
+      text: `Try **"${topPose.name}"** (${topPose.category}). ${topPose.description}
+\n\nOpen it in Live coach to view alignment guides on your camera.`,
       suggestedPose: topPose,
     };
   }
@@ -258,15 +258,15 @@ export class AIConversationService {
     return {
       id: 'welcome-msg',
       sender: 'assistant',
-      text: `Hello! I'm your **PoseMate AI Coach**. I'm here to help you feel confident, relaxed, and natural in front of any camera.\n\nTell me: where are you taking photos, what are you wearing, or how are you feeling?`,
+      text: `Ask about a location, outfit, lighting, or where to place your hands and I will suggest a matching pose.`,
       timestamp: Date.now(),
       quickActions: [
-        '☕ Cafe & Coffee pose',
-        '🙌 What do I do with hands?',
-        '🏙️ Street & Wall lean',
-        '💼 LinkedIn portrait',
-        '🛋️ Seated & Gentle pose',
-        '🏖️ Beach & Sunset',
+        'Cafe and coffee pose',
+        'What do I do with my hands',
+        'Street and wall lean',
+        'LinkedIn portrait',
+        'Seated and low-movement pose',
+        'Beach and sunset',
       ],
     };
   }

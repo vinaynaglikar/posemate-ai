@@ -187,9 +187,18 @@ export const App: React.FC = () => {
 
         <Suspense
           fallback={
-            <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] gap-3 text-slate-400">
-              <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-              <span className="text-xs uppercase tracking-wider font-medium text-slate-300">Loading PoseMate...</span>
+            <div style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: '360px',
+              gap: '12px',
+              color: 'var(--text-muted)',
+              fontSize: '13px',
+            }}>
+              <span>Loading view...</span>
             </div>
           }
         >

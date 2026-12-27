@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { EnvironmentSetting, PhotographyPose3D } from '../types/avatar3D';
 import { PHOTOGRAPHY_3D_POSES } from '../data/photographyPoses3D';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight, Waves, Trees, Building2, Mountain, Compass, Sun } from 'lucide-react';
 
 export interface EnvironmentPoseSuggestionsProps {
   currentEnvironment?: EnvironmentSetting;
@@ -18,46 +18,45 @@ export const EnvironmentPoseSuggestions: React.FC<EnvironmentPoseSuggestionsProp
 }) => {
   const [activeEnv, setActiveEnv] = useState<EnvironmentSetting>(currentEnvironment);
 
-  const environments: { id: EnvironmentSetting; label: string; icon: string; description: string }[] = [
+  const environments: { id: EnvironmentSetting; label: string; icon: React.ReactNode; description: string }[] = [
     {
       id: 'beach',
-      label: 'Beach & Shore',
-      icon: '🏖️',
-      description: 'Golden hour sand, ocean horizon, soft breeze, and open skies.',
+      label: 'Beach & shore',
+      icon: <Waves size={16} strokeWidth={1.5} />,
+      description: 'Open horizon, coastline, and golden-hour light.',
     },
     {
       id: 'garden',
-      label: 'Garden & Park',
-      icon: '🌳',
-      description: 'Lush greenery, floral paths, dappled shade, and park benches.',
+      label: 'Garden & park',
+      icon: <Trees size={16} strokeWidth={1.5} />,
+      description: 'Greenery, shaded paths, and park seating.',
     },
     {
       id: 'building',
-      label: 'Building & Architecture',
-      icon: '🏛️',
-      description: 'Modern facades, textured brick, urban doorways, and leading lines.',
+      label: 'Architecture',
+      icon: <Building2 size={16} strokeWidth={1.5} />,
+      description: 'Facades, brick textures, doorways, and leading lines.',
     },
     {
       id: 'mountain',
-      label: 'Mountain & Viewpoint',
-      icon: '🌄',
-      description: 'Grand scenic vistas, cliff edges, wind, and wide panoramic backdrops.',
+      label: 'Overlook',
+      icon: <Mountain size={16} strokeWidth={1.5} />,
+      description: 'Wide panoramic viewpoints and elevated terrain.',
     },
     {
       id: 'street',
-      label: 'Street & Urban',
-      icon: '🏙️',
-      description: 'Crosswalks, dynamic city motion, shopfronts, and cafe curbs.',
+      label: 'City street',
+      icon: <Compass size={16} strokeWidth={1.5} />,
+      description: 'Crosswalks, storefronts, and cafe sidewalks.',
     },
     {
       id: 'balcony',
-      label: 'Balcony & Terrace',
-      icon: '🌇',
-      description: 'Elevated golden hour skyline, railings, and intimate lifestyle scenes.',
+      label: 'Terrace',
+      icon: <Sun size={16} strokeWidth={1.5} />,
+      description: 'Railings, skyline views, and afternoon light.',
     },
   ];
 
-  // Filter 3D poses that match the chosen environment
   const matchingPoses = PHOTOGRAPHY_3D_POSES.filter((p) =>
     p.suggestedEnvironments.includes(activeEnv)
   );
@@ -68,75 +67,52 @@ export const EnvironmentPoseSuggestions: React.FC<EnvironmentPoseSuggestionsProp
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(12px)',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        gap: '16px',
+        backgroundColor: 'var(--bg-card)',
+        borderRadius: '12px',
+        border: '1px solid var(--hairline)',
         padding: '16px',
       }}
     >
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(168, 85, 247, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#c084fc',
-            }}
-          >
-            <MapPin size={16} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <MapPin size={16} strokeWidth={1.5} color="var(--text-muted)" />
+        <div>
+          <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            Surroundings suggestions
           </div>
-          <div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-              Environment-Aware Pose Suggestions
-            </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Curated for natural photography in your surroundings
-            </div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+            Poses suited to your current setting
           </div>
         </div>
       </div>
 
-      {/* Environment Selector Pills */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '8px',
-          overflowX: 'auto',
-          paddingBottom: '4px',
-          scrollbarWidth: 'thin',
-        }}
-      >
+      {/* Environment Selector */}
+      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
         {environments.map((env) => {
           const isActive = activeEnv === env.id;
           return (
             <button
               key={env.id}
+              type="button"
               onClick={() => setActiveEnv(env.id)}
               style={{
-                display: 'flex',
+                height: '32px',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '7px 12px',
-                borderRadius: '20px',
+                gap: '8px',
+                padding: '0 12px',
+                borderRadius: '8px',
                 fontSize: '12px',
-                fontWeight: isActive ? 700 : 500,
-                color: isActive ? '#ffffff' : '#cbd5e1',
-                backgroundColor: isActive ? 'rgba(168, 85, 247, 0.35)' : 'rgba(255, 255, 255, 0.04)',
-                border: isActive ? '1px solid #c084fc' : '1px solid rgba(255, 255, 255, 0.08)',
-                cursor: 'pointer',
+                fontWeight: 500,
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                backgroundColor: isActive ? 'var(--bg-raised)' : 'var(--bg-primary)',
+                border: isActive ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
                 whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease',
               }}
             >
-              <span>{env.icon}</span>
+              <span style={{ color: isActive ? 'var(--accent)' : 'var(--text-muted)', display: 'inline-flex' }}>
+                {env.icon}
+              </span>
               <span>{env.label}</span>
             </button>
           );
@@ -146,56 +122,47 @@ export const EnvironmentPoseSuggestions: React.FC<EnvironmentPoseSuggestionsProp
       {/* Active Environment Description */}
       <div
         style={{
-          fontSize: '12px',
-          color: '#cbd5e1',
-          padding: '8px 12px',
+          fontSize: '13px',
+          color: 'var(--text-secondary)',
+          padding: '10px 12px',
           borderRadius: '8px',
-          backgroundColor: 'rgba(255, 255, 255, 0.03)',
-          borderLeft: '3px solid #c084fc',
+          backgroundColor: 'var(--bg-primary)',
+          borderLeft: '2px solid var(--accent)',
         }}
       >
         {environments.find((e) => e.id === activeEnv)?.description}
       </div>
 
-      {/* Suggested Poses for Active Environment */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
+      {/* Suggested Poses */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
         {matchingPoses.map((pose) => {
           const isSelected = pose.id === selectedPose.id;
           return (
-            <div
+            <button
               key={pose.id}
+              type="button"
               onClick={() => onSelectPose(pose)}
               style={{
                 padding: '12px',
-                borderRadius: '12px',
-                border: isSelected ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.08)',
-                backgroundColor: isSelected ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                boxShadow: isSelected ? '0 0 16px rgba(56, 189, 248, 0.2)' : 'none',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
+                borderRadius: '8px',
+                border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-primary)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '6px',
+                textAlign: 'left',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: isSelected ? '#38bdf8' : '#ffffff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 500, color: isSelected ? 'var(--accent)' : 'var(--text-primary)' }}>
                   {pose.name}
                 </span>
-                <span
-                  style={{
-                    fontSize: '10px',
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#94a3b8',
-                  }}
-                >
+                <span className="mono-num" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                   {pose.shotType}
                 </span>
               </div>
 
-              <p style={{ margin: 0, fontSize: '11px', color: '#94a3b8', lineHeight: 1.4 }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                 {pose.environmentRationale}
               </p>
 
@@ -204,16 +171,16 @@ export const EnvironmentPoseSuggestions: React.FC<EnvironmentPoseSuggestionsProp
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: isSelected ? '#38bdf8' : '#64748b',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: isSelected ? 'var(--accent)' : 'var(--text-muted)',
                   marginTop: '4px',
                 }}
               >
-                <span>{isSelected ? '✓ 3D Avatar Demonstrating' : 'Click to Demonstrate in 3D'}</span>
-                <ArrowRight size={12} />
+                <span>{isSelected ? 'Active on 3D figure' : 'Preview in 3D'}</span>
+                <ArrowRight size={14} strokeWidth={1.5} />
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

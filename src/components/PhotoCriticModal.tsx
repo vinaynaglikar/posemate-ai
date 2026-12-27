@@ -3,7 +3,6 @@ import {
   X,
   Download,
   RotateCcw,
-  Sparkles,
   CheckCircle,
   Lightbulb,
   Bookmark,
@@ -46,10 +45,13 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 85) return '#10b981';
-    if (score >= 70) return '#3b82f6';
-    return '#f59e0b';
+    if (score >= 85) return 'var(--positive)';
+    if (score >= 70) return 'var(--accent)';
+    return 'var(--negative)';
   };
+
+  const overallScore = critic?.overallScore ?? 85;
+  const scoreColor = getScoreColor(overallScore);
 
   return (
     <div
@@ -57,8 +59,7 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 110,
-        backgroundColor: 'rgba(0, 0, 0, 0.85)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: 'var(--bg-scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -70,87 +71,76 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Photo Critic AI Review"
+        aria-label="Photo Critic review"
         style={{
-          backgroundColor: '#0f1423',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-lg)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline-strong)',
+          borderRadius: '16px',
           width: '100%',
-          maxWidth: '820px',
+          maxWidth: '840px',
           maxHeight: '94vh',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9)',
+          boxShadow: 'var(--shadow-float)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div style={{
           padding: '16px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--hairline)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          backgroundColor: 'rgba(255, 255, 255, 0.02)',
+          gap: '12px',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <Sparkles size={16} color="#ffffff" />
-            </div>
-            <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff' }}>
-                AI Photo Critic
-              </h2>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                Pose analysis & composition review for "{pose.name}"
-              </span>
-            </div>
+          <div>
+            <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              Photo Critic
+            </h2>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {pose.name}
+            </span>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close review"
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--text-secondary)',
             }}
           >
-            <X size={18} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div style={{
-          padding: '20px',
-          overflowY: 'auto',
-          display: 'grid',
-          gridTemplateColumns: 'minmax(280px, 1fr) 1.2fr',
-          gap: '20px',
-        }}>
-          {/* Left Column: Photo Preview & Comparison */}
+        <div
+          className="pm-modal-split"
+          style={{
+            padding: '20px',
+            overflowY: 'auto',
+          }}
+        >
+          {/* Left Column: Photo Preview */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {/* View Mode Toggle */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '3px',
-              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-primary)',
+              borderRadius: '8px',
+              padding: '4px',
+              border: '1px solid var(--hairline)',
               gap: '4px',
             }}>
               <button
@@ -158,204 +148,184 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
                 onClick={() => setCompareMode('single')}
                 style={{
                   flex: 1,
+                  height: '32px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '6px',
-                  padding: '6px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  backgroundColor: compareMode === 'single' ? '#3b82f6' : 'transparent',
-                  color: compareMode === 'single' ? '#ffffff' : 'var(--text-secondary)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  backgroundColor: compareMode === 'single' ? 'var(--bg-raised)' : 'transparent',
+                  color: compareMode === 'single' ? 'var(--text-primary)' : 'var(--text-secondary)',
                 }}
               >
-                <ImageIcon size={13} />
-                <span>Your Take</span>
+                <ImageIcon size={14} strokeWidth={1.5} />
+                <span>Your take</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCompareMode('compare')}
                 style={{
                   flex: 1,
+                  height: '32px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '6px',
-                  padding: '6px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  backgroundColor: compareMode === 'compare' ? '#8b5cf6' : 'transparent',
-                  color: compareMode === 'compare' ? '#ffffff' : 'var(--text-secondary)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  backgroundColor: compareMode === 'compare' ? 'var(--bg-raised)' : 'transparent',
+                  color: compareMode === 'compare' ? 'var(--text-primary)' : 'var(--text-secondary)',
                 }}
               >
-                <SplitSquareVertical size={13} />
-                <span>Side-by-Side</span>
+                <SplitSquareVertical size={14} strokeWidth={1.5} />
+                <span>Side-by-side</span>
               </button>
             </div>
 
             {compareMode === 'single' ? (
-              <div style={{
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
-                backgroundColor: '#05070b',
-                border: '1px solid var(--border-subtle)',
-                position: 'relative',
-                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
-              }}>
+              <div
+                className="vf-brackets"
+                style={{
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  backgroundColor: 'var(--bg-deep)',
+                  border: '1px solid var(--hairline)',
+                  position: 'relative',
+                }}
+              >
                 <img
                   src={photo.dataUrl}
-                  alt="Captured Pose"
+                  alt="Captured pose"
                   style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '420px', objectFit: 'contain' }}
                 />
-
-                {/* Watermark badge */}
-                <div style={{
-                  position: 'absolute',
-                  bottom: '8px',
-                  right: '8px',
-                  backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                  backdropFilter: 'blur(6px)',
-                  padding: '2px 8px',
-                  borderRadius: '4px',
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  color: '#ffffff',
-                }}>
-                  PoseMate AI
-                </div>
               </div>
             ) : (
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: '8px',
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
               }}>
                 <div style={{
-                  backgroundColor: '#05070b',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-deep)',
+                  border: '1px solid var(--hairline)',
+                  borderRadius: '8px',
                   overflow: 'hidden',
                   position: 'relative',
                 }}>
                   <div style={{
                     position: 'absolute',
-                    top: '6px',
-                    left: '6px',
-                    backgroundColor: 'rgba(59, 130, 246, 0.85)',
-                    padding: '2px 6px',
+                    top: '8px',
+                    left: '8px',
+                    backgroundColor: 'var(--bg-hud)',
+                    border: '1px solid var(--hairline)',
+                    padding: '2px 8px',
                     borderRadius: '4px',
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontWeight: 500,
+                    color: 'var(--text-primary)',
                     zIndex: 2,
                   }}>
-                    Your Photo
+                    Your photo
                   </div>
                   <img
                     src={photo.dataUrl}
-                    alt="Your Captured Pose"
-                    style={{ width: '100%', height: '220px', objectFit: 'cover', display: 'block' }}
+                    alt="Your captured pose"
+                    style={{ width: '100%', height: '224px', objectFit: 'cover', display: 'block' }}
                   />
                 </div>
                 <div style={{
-                  backgroundColor: '#05070b',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-deep)',
+                  border: '1px solid var(--hairline)',
+                  borderRadius: '8px',
                   overflow: 'hidden',
                   position: 'relative',
                 }}>
                   <div style={{
                     position: 'absolute',
-                    top: '6px',
-                    left: '6px',
-                    backgroundColor: 'rgba(139, 92, 246, 0.85)',
-                    padding: '2px 6px',
+                    top: '8px',
+                    left: '8px',
+                    backgroundColor: 'var(--bg-hud)',
+                    border: '1px solid var(--hairline)',
+                    padding: '2px 8px',
                     borderRadius: '4px',
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontWeight: 500,
+                    color: 'var(--text-secondary)',
                     zIndex: 2,
                   }}>
-                    Target Reference
+                    Reference
                   </div>
                   <img
                     src={pose.referenceImage}
                     alt={pose.name}
-                    style={{ width: '100%', height: '220px', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', height: '224px', objectFit: 'cover', display: 'block' }}
                   />
                 </div>
               </div>
             )}
 
-            {/* Quick photo action buttons */}
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
+                type="button"
                 onClick={handleDownload}
                 className="btn-secondary"
-                style={{ flex: 1, padding: '9px 12px', fontSize: '12px' }}
+                style={{ flex: 1, height: '36px', fontSize: '13px' }}
               >
-                <Download size={14} />
+                <Download size={14} strokeWidth={1.5} />
                 <span>Download</span>
               </button>
               <button
+                type="button"
                 onClick={() => onSaveToGallery(photo)}
                 className="btn-secondary"
-                style={{ flex: 1, padding: '9px 12px', fontSize: '12px' }}
+                style={{ flex: 1, height: '36px', fontSize: '13px' }}
               >
-                <Bookmark size={14} />
-                <span>Save to Gallery</span>
+                <Bookmark size={14} strokeWidth={1.5} />
+                <span>Save to gallery</span>
               </button>
             </div>
           </div>
 
-          {/* Right Column: AI Analysis Report */}
+          {/* Right Column: Analysis */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Overall Score Banner */}
+            {/* Overall Score */}
             <div style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-primary)',
+              borderRadius: '12px',
+              border: '1px solid var(--hairline)',
               padding: '16px',
               display: 'flex',
               alignItems: 'center',
               gap: '16px',
             }}>
               <div style={{
-                width: '72px',
-                height: '72px',
+                width: '68px',
+                height: '68px',
                 borderRadius: '50%',
-                border: `4px solid ${getScoreColor(critic?.overallScore || 85)}`,
+                border: `2px solid ${scoreColor}`,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                boxShadow: `0 0 20px ${getScoreColor(critic?.overallScore || 85)}40`,
+                backgroundColor: 'var(--bg-card)',
                 flexShrink: 0,
               }}>
-                <span style={{ fontSize: '22px', fontWeight: 800, color: '#ffffff' }}>
-                  {critic?.overallScore ?? 85}
+                <span className="mono-num" style={{ fontSize: '22px', fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1 }}>
+                  {overallScore}
                 </span>
-                <span style={{ fontSize: '9px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                  SCORE
+                <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  / 100
                 </span>
               </div>
 
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '4px' }}>
-                  {critic?.overallScore && critic.overallScore >= 85 ? 'Superb Shot!' : 'Promising Attempt!'}
+                <div style={{ fontSize: '15px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                  {overallScore >= 85 ? 'Strong frame' : 'Solid take'}
                 </div>
-                <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                   {critic?.summary}
                 </p>
               </div>
@@ -365,54 +335,39 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '10px',
-              backgroundColor: 'rgba(255, 255, 255, 0.02)',
-              borderRadius: 'var(--radius-md)',
-              padding: '14px',
-              border: '1px solid var(--border-subtle)',
+              gap: '12px',
+              backgroundColor: 'var(--bg-primary)',
+              borderRadius: '12px',
+              padding: '16px',
+              border: '1px solid var(--hairline)',
             }}>
-              {/* Pose Match */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Pose Match Accuracy</span>
-                  <span style={{ fontWeight: 700, color: '#38bdf8' }}>{critic?.poseAccuracy ?? 80}%</span>
+              {[
+                { label: 'Pose alignment', value: critic?.poseAccuracy ?? 80, color: 'var(--accent)' },
+                { label: 'Framing & composition', value: critic?.compositionScore ?? 85, color: 'var(--positive)' },
+                { label: 'Lighting balance', value: critic?.lightingScore ?? 82, color: 'var(--text-primary)' },
+              ].map((metric) => (
+                <div key={metric.label}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '6px' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>{metric.label}</span>
+                    <span className="mono-num" style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+                      {metric.value}%
+                    </span>
+                  </div>
+                  <div style={{ width: '100%', height: '4px', borderRadius: '4px', backgroundColor: 'var(--bg-raised)', overflow: 'hidden' }}>
+                    <div style={{ width: `${metric.value}%`, height: '100%', backgroundColor: metric.color, borderRadius: '4px' }} />
+                  </div>
                 </div>
-                <div style={{ width: '100%', height: '6px', borderRadius: '4px', backgroundColor: 'rgba(255, 255, 255, 0.1)', overflow: 'hidden' }}>
-                  <div style={{ width: `${critic?.poseAccuracy ?? 80}%`, height: '100%', backgroundColor: '#38bdf8', borderRadius: '4px' }} />
-                </div>
-              </div>
-
-              {/* Composition */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Framing & Composition</span>
-                  <span style={{ fontWeight: 700, color: '#10b981' }}>{critic?.compositionScore ?? 85}%</span>
-                </div>
-                <div style={{ width: '100%', height: '6px', borderRadius: '4px', backgroundColor: 'rgba(255, 255, 255, 0.1)', overflow: 'hidden' }}>
-                  <div style={{ width: `${critic?.compositionScore ?? 85}%`, height: '100%', backgroundColor: '#10b981', borderRadius: '4px' }} />
-                </div>
-              </div>
-
-              {/* Lighting */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Lighting Balance</span>
-                  <span style={{ fontWeight: 700, color: '#f59e0b' }}>{critic?.lightingScore ?? 82}%</span>
-                </div>
-                <div style={{ width: '100%', height: '6px', borderRadius: '4px', backgroundColor: 'rgba(255, 255, 255, 0.1)', overflow: 'hidden' }}>
-                  <div style={{ width: `${critic?.lightingScore ?? 82}%`, height: '100%', backgroundColor: '#f59e0b', borderRadius: '4px' }} />
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Strengths List */}
+            {/* Strengths */}
             {critic?.strengths && critic.strengths.length > 0 && (
               <div>
-                <h4 style={{ fontSize: '13px', fontWeight: 700, color: '#34d399', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle size={14} />
-                  What You Did Well
+                <h4 style={{ fontSize: '13px', fontWeight: 500, color: 'var(--positive)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <CheckCircle size={14} strokeWidth={1.5} />
+                  <span>What worked</span>
                 </h4>
-                <ul style={{ paddingLeft: '18px', fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <ul style={{ paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {critic.strengths.map((str, idx) => (
                     <li key={idx}>{str}</li>
                   ))}
@@ -420,19 +375,19 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
               </div>
             )}
 
-            {/* Next Shot Actionable Tips */}
+            {/* Next Shot Tips */}
             {critic?.nextShotTips && critic.nextShotTips.length > 0 && (
               <div style={{
-                backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                border: '1px solid rgba(245, 158, 11, 0.25)',
-                borderRadius: 'var(--radius-md)',
-                padding: '12px',
+                backgroundColor: 'var(--accent-subtle)',
+                border: '1px solid var(--accent-border)',
+                borderRadius: '12px',
+                padding: '12px 16px',
               }}>
-                <h4 style={{ fontSize: '13px', fontWeight: 700, color: '#fbbf24', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Lightbulb size={14} />
-                  Coach Tip For Your Next Take
+                <h4 style={{ fontSize: '13px', fontWeight: 500, color: 'var(--accent)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Lightbulb size={14} strokeWidth={1.5} />
+                  <span>For the next take</span>
                 </h4>
-                <ul style={{ paddingLeft: '18px', fontSize: '12px', color: '#fef3c7', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <ul style={{ paddingLeft: '18px', fontSize: '13px', color: 'var(--text-primary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {critic.nextShotTips.map((tip, idx) => (
                     <li key={idx}>{tip}</li>
                   ))}
@@ -442,24 +397,25 @@ export const PhotoCriticModal: React.FC<PhotoCriticModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer */}
+        {/* Footer */}
         <div style={{
           padding: '16px 20px',
-          borderTop: '1px solid var(--border-subtle)',
+          borderTop: '1px solid var(--hairline)',
           display: 'flex',
+          justifyContent: 'flex-end',
           gap: '12px',
-          backgroundColor: 'rgba(9, 12, 19, 0.95)',
+          backgroundColor: 'var(--bg-deep)',
         }}>
           <button
+            type="button"
             onClick={() => {
               onRetake();
               onClose();
             }}
             className="btn-primary"
-            style={{ flex: 1, padding: '12px' }}
           >
-            <RotateCcw size={16} />
-            <span>Retake & Improve</span>
+            <RotateCcw size={16} strokeWidth={1.5} />
+            <span>Retake shot</span>
           </button>
         </div>
       </div>

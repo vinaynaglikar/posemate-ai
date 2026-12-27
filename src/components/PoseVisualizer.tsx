@@ -30,12 +30,10 @@ export interface PoseVisualizerProps {
 export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
   pose,
   imageUrl,
-  accentColor: _accentColor = '#38bdf8',
   width = '100%',
   height = '100%',
-  alt = 'Dynamic 3D Human Pose Reference',
+  alt = '3D pose reference',
   objectFit = 'cover',
-  badgeText: _badgeText,
   interactive = true,
   feedback,
   defaultMode = '3d',
@@ -49,13 +47,9 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Resolved 3D photography pose configuration
   const resolved3DPose = resolve3DPose(pose);
-
-  // Fallback curated realistic photography reference
   const defaultPhotoFallback =
     'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80';
-
   const photoSrc = imageUrl || pose?.referenceImage || defaultPhotoFallback;
 
   return (
@@ -66,14 +60,13 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
         height,
         borderRadius: 'inherit',
         overflow: 'hidden',
-        backgroundColor: '#090d16',
+        backgroundColor: 'var(--bg-primary)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
       {viewMode === '3d' ? (
-        /* 1. Dynamic 3D Human Avatar (Procedural Bones, Rigging & Lighting) */
         <HumanAvatar3D
           pose={resolved3DPose}
           feedback={feedback}
@@ -88,16 +81,13 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
           height="100%"
         />
       ) : (
-        /* 2. Photo Reference View */
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
           {!isLoaded && !hasError && (
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
-                background: 'linear-gradient(90deg, #111827 0%, #1f2937 50%, #111827 100%)',
-                backgroundSize: '200% 100%',
-                animation: 'shimmer 1.6s infinite',
+                backgroundColor: 'var(--bg-raised)',
                 zIndex: 1,
               }}
             />
@@ -106,7 +96,7 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
           {!hasError ? (
             <img
               src={photoSrc}
-              alt={pose?.name ? `${pose.name} - Photography Pose Reference` : alt}
+              alt={pose?.name ? `${pose.name} reference` : alt}
               onLoad={() => setIsLoaded(true)}
               onError={() => {
                 setHasError(true);
@@ -118,60 +108,48 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
                 objectFit,
                 objectPosition: 'center 25%',
                 display: 'block',
-                transition: 'opacity 0.3s ease',
+                transition: 'opacity var(--dur-med) var(--ease)',
                 opacity: isLoaded ? 1 : 0,
               }}
             />
           ) : (
-            <div
-              style={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#0d1322',
-              }}
-            >
-              <img
-                src={defaultPhotoFallback}
-                alt="Default Model Reference"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            </div>
+            <img
+              src={defaultPhotoFallback}
+              alt="Pose reference"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
           )}
 
-          {/* Vignette Overlay */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
               pointerEvents: 'none',
-              background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, transparent 40%, rgba(9,12,19,0.7) 100%)',
+              background: 'linear-gradient(180deg, transparent 55%, rgba(15, 15, 16, 0.72) 100%)',
             }}
           />
         </div>
       )}
 
-      {/* Mode Switcher Toggle Pill (3D Avatar vs Photo Reference) */}
+      {/* Mode switcher: 3D avatar vs Photo reference */}
       {showModeToggle && (
         <div
           style={{
             position: 'absolute',
-            bottom: interactive ? '54px' : '10px',
-            right: '10px',
+            bottom: interactive ? '52px' : '12px',
+            right: '12px',
             display: 'flex',
             alignItems: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            backdropFilter: 'blur(10px)',
-            borderRadius: '20px',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            gap: '2px',
+            backgroundColor: 'var(--bg-hud)',
+            borderRadius: '8px',
+            border: '1px solid var(--hairline-strong)',
             padding: '2px',
             zIndex: 15,
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
           }}
         >
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setViewMode('3d');
@@ -181,22 +159,20 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
               alignItems: 'center',
               gap: '4px',
               padding: '4px 8px',
-              borderRadius: '16px',
-              border: 'none',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              color: viewMode === '3d' ? '#ffffff' : '#94a3b8',
-              backgroundColor: viewMode === '3d' ? '#0284c7' : 'transparent',
-              transition: 'all 0.15s ease',
+              borderRadius: '6px',
+              fontSize: '12px',
+              fontWeight: 500,
+              color: viewMode === '3d' ? 'var(--text-primary)' : 'var(--text-muted)',
+              backgroundColor: viewMode === '3d' ? 'var(--bg-raised)' : 'transparent',
             }}
-            title="View Dynamic 3D Human Avatar"
+            title="View 3D avatar"
           >
-            <Box size={12} />
-            <span>3D Avatar</span>
+            <Box size={14} strokeWidth={1.5} />
+            <span>3D</span>
           </button>
 
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setViewMode('photo');
@@ -206,18 +182,15 @@ export const PoseVisualizer: React.FC<PoseVisualizerProps> = ({
               alignItems: 'center',
               gap: '4px',
               padding: '4px 8px',
-              borderRadius: '16px',
-              border: 'none',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              color: viewMode === 'photo' ? '#ffffff' : '#94a3b8',
-              backgroundColor: viewMode === 'photo' ? '#0284c7' : 'transparent',
-              transition: 'all 0.15s ease',
+              borderRadius: '6px',
+              fontSize: '12px',
+              fontWeight: 500,
+              color: viewMode === 'photo' ? 'var(--text-primary)' : 'var(--text-muted)',
+              backgroundColor: viewMode === 'photo' ? 'var(--bg-raised)' : 'transparent',
             }}
-            title="View Real Photo Reference"
+            title="View photo reference"
           >
-            <ImageIcon size={12} />
+            <ImageIcon size={14} strokeWidth={1.5} />
             <span>Photo</span>
           </button>
         </div>

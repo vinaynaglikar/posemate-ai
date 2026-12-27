@@ -52,20 +52,20 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
     return () => clearTimeout(timer);
   }, [toast, onDismiss]);
 
-  const bgColor =
+  const borderColor =
     toast.type === 'success'
-      ? 'rgba(16, 185, 129, 0.95)'
+      ? 'var(--positive-border)'
       : toast.type === 'error'
-      ? 'rgba(239, 68, 68, 0.95)'
-      : 'rgba(30, 41, 59, 0.95)';
+      ? 'var(--negative-border)'
+      : 'var(--hairline-strong)';
 
   const icon =
     toast.type === 'success' ? (
-      <CheckCircle2 size={18} style={{ color: '#fff', flexShrink: 0 }} />
+      <CheckCircle2 size={16} strokeWidth={1.5} color="var(--positive)" style={{ flexShrink: 0 }} />
     ) : toast.type === 'error' ? (
-      <AlertCircle size={18} style={{ color: '#fff', flexShrink: 0 }} />
+      <AlertCircle size={16} strokeWidth={1.5} color="var(--negative)" style={{ flexShrink: 0 }} />
     ) : (
-      <Info size={18} style={{ color: '#38bdf8', flexShrink: 0 }} />
+      <Info size={16} strokeWidth={1.5} color="var(--accent)" style={{ flexShrink: 0 }} />
     );
 
   return (
@@ -75,34 +75,30 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
         display: 'flex',
         alignItems: 'center',
         gap: '10px',
-        backgroundColor: bgColor,
-        color: '#fff',
+        backgroundColor: 'var(--bg-card)',
+        border: `1px solid ${borderColor}`,
+        color: 'var(--text-primary)',
         padding: '10px 14px',
-        borderRadius: '10px',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
-        backdropFilter: 'blur(8px)',
-        fontSize: '0.875rem',
+        borderRadius: '8px',
+        boxShadow: 'var(--shadow-float)',
+        fontSize: '13px',
         fontWeight: 500,
-        animation: 'slideUpFade 0.25s ease-out',
       }}
     >
       {icon}
       <span style={{ flex: 1 }}>{toast.text}</span>
       <button
+        type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
         style={{
-          background: 'transparent',
-          border: 'none',
-          color: 'rgba(255, 255, 255, 0.8)',
-          cursor: 'pointer',
+          color: 'var(--text-muted)',
           padding: '2px',
           display: 'flex',
         }}
       >
-        <X size={15} />
+        <X size={14} strokeWidth={1.5} />
       </button>
     </div>
   );
 };
-

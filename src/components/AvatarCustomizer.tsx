@@ -1,6 +1,6 @@
 import React from 'react';
 import { AvatarDisplayMode, AvatarTheme, BodySilhouette } from '../types/avatar3D';
-import { Palette, User, Sparkles, Activity, Layers } from 'lucide-react';
+import { Palette, Activity, Crosshair } from 'lucide-react';
 
 export interface AvatarCustomizerProps {
   currentTheme: AvatarTheme;
@@ -25,48 +25,38 @@ export const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({
     id: AvatarTheme;
     name: string;
     description: string;
-    badgeColor: string;
-    previewBg: string;
-    accent: string;
+    swatch: string;
   }[] = [
     {
       id: 'cyber-neon',
-      name: 'Cyber Neon',
-      description: 'Matte slate mannequin with glowing cyan rim light & visor',
-      badgeColor: '#38bdf8',
-      previewBg: 'linear-gradient(135deg, #0f172a, #0284c7)',
-      accent: '#00f0ff',
+      name: 'Studio Slate',
+      description: 'Matte slate mannequin with cool rim light',
+      swatch: '#38bdf8',
     },
     {
       id: 'studio-porcelain',
       name: 'Studio Porcelain',
-      description: 'Ivory fashion studio mannequin with warm golden rim light',
-      badgeColor: '#f59e0b',
-      previewBg: 'linear-gradient(135deg, #f8fafc, #fef08a)',
-      accent: '#fbbf24',
+      description: 'Ivory studio figure with warm rim light',
+      swatch: '#e59a3c',
     },
     {
       id: 'hologram',
-      name: 'Hologram Wireframe',
-      description: 'Semi-transparent futuristic cyan blueprint & matrix mesh',
-      badgeColor: '#06b6d4',
-      previewBg: 'linear-gradient(135deg, #083344, #06b6d4)',
-      accent: '#22d3ee',
+      name: 'Wireframe',
+      description: 'Translucent blueprint mesh for joint study',
+      swatch: '#22d3ee',
     },
     {
       id: 'noir-silhouette',
       name: 'Noir Silhouette',
-      description: 'Deep high-contrast photography silhouette with silver rim',
-      badgeColor: '#94a3b8',
-      previewBg: 'linear-gradient(135deg, #020617, #334155)',
-      accent: '#e2e8f0',
+      description: 'High-contrast figure with silver edge light',
+      swatch: '#a1a1a6',
     },
   ];
 
   const silhouettes: { id: BodySilhouette; name: string; subtitle: string }[] = [
-    { id: 'neutral', name: 'Neutral', subtitle: 'Universal balanced proportions' },
-    { id: 'feminine', name: 'Feminine', subtitle: 'Tapered waist & subtle hip curve' },
-    { id: 'masculine', name: 'Masculine', subtitle: 'Broad athletic shoulder line' },
+    { id: 'neutral', name: 'Neutral', subtitle: 'Balanced proportions' },
+    { id: 'feminine', name: 'Feminine', subtitle: 'Tapered waist & hip line' },
+    { id: 'masculine', name: 'Masculine', subtitle: 'Broader shoulder frame' },
   ];
 
   return (
@@ -75,153 +65,128 @@ export const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
-        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(12px)',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        gap: '16px',
+        backgroundColor: 'var(--bg-card)',
+        borderRadius: '12px',
+        border: '1px solid var(--hairline)',
         padding: '16px',
       }}
     >
-      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <div
-          style={{
-            width: '28px',
-            height: '28px',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(56, 189, 248, 0.15)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#38bdf8',
-          }}
-        >
-          <Palette size={16} />
-        </div>
+        <Palette size={16} strokeWidth={1.5} color="var(--text-muted)" />
         <div>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-            Avatar Style & Mirror Modes
+          <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            Avatar appearance
           </div>
-          <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-            Customize avatar aesthetics, body silhouette & live motion tracking
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+            Display mode, mannequin finish, and proportions
           </div>
         </div>
       </div>
 
-      {/* Mode Switcher: Target Pose vs Live Motion Mirror */}
+      {/* Mode Switcher */}
       <div>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: '6px' }}>
-          Visualizer Mode:
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          Visualizer mode
         </div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '8px',
-          }}
-        >
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
           <button
+            type="button"
             onClick={() => onDisplayModeChange('target-pose')}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               padding: '10px 12px',
-              borderRadius: '10px',
-              border: displayMode === 'target-pose' ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.08)',
-              backgroundColor: displayMode === 'target-pose' ? 'rgba(2, 132, 199, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-              color: displayMode === 'target-pose' ? '#ffffff' : '#94a3b8',
-              cursor: 'pointer',
+              borderRadius: '8px',
+              border: displayMode === 'target-pose' ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+              backgroundColor: displayMode === 'target-pose' ? 'var(--bg-raised)' : 'var(--bg-primary)',
+              color: displayMode === 'target-pose' ? 'var(--text-primary)' : 'var(--text-secondary)',
               textAlign: 'left',
-              transition: 'all 0.15s ease',
             }}
           >
-            <Sparkles size={16} color={displayMode === 'target-pose' ? '#38bdf8' : '#64748b'} />
+            <Crosshair size={16} strokeWidth={1.5} color={displayMode === 'target-pose' ? 'var(--accent)' : 'var(--text-muted)'} />
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 700 }}>Target Pose</div>
-              <div style={{ fontSize: '10px', color: '#64748b' }}>Avatar demonstrates photography pose</div>
+              <div style={{ fontSize: '13px', fontWeight: 500 }}>Target pose</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Demonstrates reference</div>
             </div>
           </button>
 
           <button
+            type="button"
             onClick={() => onDisplayModeChange('mirror-live')}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               padding: '10px 12px',
-              borderRadius: '10px',
-              border: displayMode === 'mirror-live' ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.08)',
-              backgroundColor: displayMode === 'mirror-live' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-              color: displayMode === 'mirror-live' ? '#ffffff' : '#94a3b8',
-              cursor: 'pointer',
+              borderRadius: '8px',
+              border: displayMode === 'mirror-live' ? '1px solid var(--positive-border)' : '1px solid var(--hairline)',
+              backgroundColor: displayMode === 'mirror-live' ? 'var(--bg-raised)' : 'var(--bg-primary)',
+              color: displayMode === 'mirror-live' ? 'var(--text-primary)' : 'var(--text-secondary)',
               textAlign: 'left',
-              transition: 'all 0.15s ease',
             }}
           >
-            <Activity size={16} color={displayMode === 'mirror-live' ? '#34d399' : '#64748b'} />
+            <Activity size={16} strokeWidth={1.5} color={displayMode === 'mirror-live' ? 'var(--positive)' : 'var(--text-muted)'} />
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 700 }}>Live Motion Mirror</div>
-              <div style={{ fontSize: '10px', color: '#64748b' }}>Avatar copies your camera movements</div>
+              <div style={{ fontSize: '13px', fontWeight: 500 }}>Live mirror</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tracks camera feed</div>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Visual Rendering Themes */}
+      {/* Mannequin material */}
       <div>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: '6px' }}>
-          Studio Avatar Theme:
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          Mannequin finish
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
           {themes.map((t) => {
             const isSelected = currentTheme === t.id;
             return (
-              <div
+              <button
                 key={t.id}
+                type="button"
                 onClick={() => onThemeChange(t.id)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
-                  padding: '10px',
-                  borderRadius: '10px',
-                  border: isSelected ? `1px solid ${t.badgeColor}` : '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: isSelected ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.02)',
-                  boxShadow: isSelected ? `0 0 12px ${t.badgeColor}33` : 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                  backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-primary)',
+                  textAlign: 'left',
                 }}
               >
-                <div
+                <span
                   style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '6px',
-                    background: t.previewBg,
-                    border: `1px solid ${t.accent}`,
+                    width: '12px',
+                    height: '12px',
+                    borderRadius: '50%',
+                    backgroundColor: t.swatch,
                     flexShrink: 0,
                   }}
                 />
                 <div style={{ overflow: 'hidden' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: isSelected ? '#ffffff' : '#cbd5e1' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 500, color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                     {t.name}
                   </div>
-                  <div style={{ fontSize: '10px', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {t.description}
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Body Silhouette Proportions */}
+      {/* Silhouette */}
       <div>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: '6px' }}>
-          Body Silhouette Proportions:
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+          Proportions
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {silhouettes.map((s) => {
@@ -229,22 +194,21 @@ export const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({
             return (
               <button
                 key={s.id}
+                type="button"
                 onClick={() => onSilhouetteChange(s.id)}
                 style={{
                   flex: 1,
                   minWidth: '120px',
-                  padding: '8px 10px',
+                  padding: '8px 12px',
                   borderRadius: '8px',
-                  border: isSelected ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: isSelected ? 'rgba(2, 132, 199, 0.25)' : 'rgba(255, 255, 255, 0.03)',
-                  color: isSelected ? '#ffffff' : '#cbd5e1',
-                  cursor: 'pointer',
+                  border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                  backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-primary)',
+                  color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
                   textAlign: 'left',
-                  transition: 'all 0.15s ease',
                 }}
               >
-                <div style={{ fontSize: '12px', fontWeight: 700 }}>{s.name}</div>
-                <div style={{ fontSize: '10px', color: '#64748b' }}>{s.subtitle}</div>
+                <div style={{ fontSize: '13px', fontWeight: 500 }}>{s.name}</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.subtitle}</div>
               </button>
             );
           })}
@@ -253,4 +217,3 @@ export const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({
     </div>
   );
 };
-

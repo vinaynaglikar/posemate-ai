@@ -42,7 +42,6 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
     setMessages((prev) => [...prev, userMsg]);
     setInputText('');
 
-    // Generate intelligent assistant response (online provider or offline scoring)
     const historyPayload = messages.slice(-5).map((m) => ({
       role: m.sender,
       content: m.text,
@@ -62,7 +61,6 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
     });
   };
 
-  // Optional Voice Input via Web Speech API
   const toggleSpeechRecognition = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const win = window as any;
@@ -74,7 +72,7 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
         {
           id: `sys-${Date.now()}`,
           sender: 'assistant',
-          text: 'Voice recognition is not supported in this browser. Please type your question or styling request below.',
+          text: 'Voice recognition is not supported in this browser. Type your question below instead.',
           timestamp: Date.now(),
         },
       ]);
@@ -110,13 +108,14 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
 
   return (
     <div style={{
-      maxWidth: '850px',
+      maxWidth: '840px',
       margin: '0 auto',
       width: '100%',
-      height: 'calc(100vh - 80px)',
+      height: 'calc(100vh - 64px)',
       display: 'flex',
       flexDirection: 'column',
-      padding: '16px',
+      padding: '20px 24px',
+      gap: '12px',
     }}>
       {/* Chat Header */}
       <div style={{
@@ -125,42 +124,43 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
         justifyContent: 'space-between',
         padding: '12px 16px',
         backgroundColor: 'var(--bg-card)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-subtle)',
-        marginBottom: '12px',
+        borderRadius: '12px',
+        border: '1px solid var(--hairline)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
             width: '36px',
             height: '36px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #3b82f6, #ec4899)',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-raised)',
+            border: '1px solid var(--hairline)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            color: 'var(--accent)',
           }}>
-            <Bot size={20} color="#ffffff" />
+            <Bot size={18} strokeWidth={1.5} />
           </div>
           <div>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-              PoseMate Assistant
-            </h3>
-            <span style={{ fontSize: '12px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-              Active Photography Coach
+            <h1 style={{ fontSize: '15px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              Pose coach assistant
+            </h1>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--positive)' }} />
+              <span>Ready</span>
             </span>
           </div>
         </div>
       </div>
 
-      {/* Messages Scroll Area */}
+      {/* Messages */}
       <div style={{
         flex: 1,
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
-        padding: '10px 4px',
+        gap: '16px',
+        padding: '8px 4px',
       }}>
         {messages.map((msg) => {
           const isUser = msg.sender === 'user';
@@ -171,7 +171,7 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: isUser ? 'flex-end' : 'flex-start',
-                gap: '6px',
+                gap: '8px',
               }}
             >
               <div style={{
@@ -183,45 +183,47 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
                 <div style={{
                   width: '28px',
                   height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: isUser ? '#3b82f6' : 'rgba(255, 255, 255, 0.1)',
+                  borderRadius: '8px',
+                  backgroundColor: isUser ? 'var(--bg-raised)' : 'var(--bg-card)',
+                  border: '1px solid var(--hairline)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  marginTop: '4px',
+                  marginTop: '2px',
+                  color: isUser ? 'var(--text-primary)' : 'var(--accent)',
                 }}>
-                  {isUser ? <User size={15} color="#ffffff" /> : <Bot size={15} color="#38bdf8" />}
+                  {isUser ? <User size={14} strokeWidth={1.5} /> : <Bot size={14} strokeWidth={1.5} />}
                 </div>
 
                 <div style={{
-                  backgroundColor: isUser ? '#2563eb' : 'var(--bg-card)',
-                  border: isUser ? 'none' : '1px solid var(--border-subtle)',
-                  borderRadius: '16px',
+                  backgroundColor: isUser ? 'var(--bg-raised)' : 'var(--bg-card)',
+                  border: isUser ? '1px solid var(--hairline-strong)' : '1px solid var(--hairline)',
+                  borderRadius: '12px',
                   padding: '12px 16px',
-                  color: '#ffffff',
+                  color: 'var(--text-primary)',
                   fontSize: '14px',
-                  lineHeight: '1.5',
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
+                  lineHeight: 1.5,
                 }}>
                   <div style={{ whiteSpace: 'pre-wrap' }}>
                     {msg.text}
                   </div>
 
-                  {/* Pose Suggestion Action Card with Realistic Photo */}
+                  {/* Pose Suggestion Card */}
                   {msg.suggestedPoseId && (() => {
                     const matchedPose = POSE_DATABASE.find((p) => p.id === msg.suggestedPoseId);
                     return (
                       <div style={{
                         marginTop: '12px',
                         padding: '10px 12px',
-                        borderRadius: '10px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--bg-primary)',
+                        border: '1px solid var(--hairline)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: '12px',
+                        flexWrap: 'wrap',
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           {matchedPose?.referenceImage && (
@@ -231,42 +233,47 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
                               style={{
                                 width: '48px',
                                 height: '48px',
-                                borderRadius: '8px',
+                                borderRadius: '6px',
                                 objectFit: 'cover',
                                 flexShrink: 0,
-                                border: '1px solid rgba(255,255,255,0.2)',
+                                border: '1px solid var(--hairline)',
                               }}
                             />
                           )}
                           <div>
-                            <span style={{ fontSize: '10px', color: '#93c5fd', textTransform: 'uppercase', fontWeight: 700 }}>
-                              Recommended Pose
-                            </span>
-                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                            <div style={{ fontSize: '11px', color: 'var(--accent)', fontWeight: 500 }}>
+                              Suggested pose
+                            </div>
+                            <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>
                               {msg.suggestedPoseName}
                             </div>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '6px' }}>
+                        <div style={{ display: 'flex', gap: '8px' }}>
                           {matchedPose && (
                             <button
+                              type="button"
                               onClick={() => onOpenDetails(matchedPose)}
                               style={{
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                color: '#ffffff',
-                                padding: '6px',
-                                borderRadius: 'var(--radius-full)',
+                                width: '32px',
+                                height: '32px',
+                                backgroundColor: 'var(--bg-raised)',
+                                border: '1px solid var(--hairline)',
+                                color: 'var(--text-secondary)',
+                                borderRadius: '8px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                               }}
                               title="View instructions"
+                              aria-label="View instructions"
                             >
-                              <Info size={14} />
+                              <Info size={14} strokeWidth={1.5} />
                             </button>
                           )}
                           <button
+                            type="button"
                             onClick={() => {
                               if (matchedPose) {
                                 onSelectPose(matchedPose);
@@ -275,20 +282,11 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
                                 if (pose) onSelectPose(pose);
                               }
                             }}
-                            style={{
-                              backgroundColor: '#3b82f6',
-                              color: '#ffffff',
-                              padding: '6px 12px',
-                              borderRadius: 'var(--radius-full)',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                            }}
+                            className="btn-primary"
+                            style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
                           >
-                            <Camera size={13} />
-                            <span>Pose Live</span>
+                            <Camera size={14} strokeWidth={1.5} />
+                            <span>Pose live</span>
                           </button>
                         </div>
                       </div>
@@ -297,28 +295,21 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
                 </div>
               </div>
 
-              {/* Quick Action Chips from initial greeting */}
+              {/* Quick Actions */}
               {msg.quickActions && (
                 <div style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: '6px',
-                  marginTop: '6px',
+                  gap: '8px',
                   marginLeft: '36px',
                 }}>
                   {msg.quickActions.map((action, i) => (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => handleSend(action)}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: 'var(--radius-full)',
-                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid var(--border-subtle)',
-                        fontSize: '12px',
-                        fontWeight: 500,
-                        color: 'var(--text-secondary)',
-                      }}
+                      className="pm-chip"
+                      style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
                     >
                       {action}
                     </button>
@@ -333,19 +324,17 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
 
       {/* Input Bar */}
       <div style={{
-        marginTop: '10px',
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
         backgroundColor: 'var(--bg-card)',
-        border: '1px solid var(--border-medium)',
-        borderRadius: 'var(--radius-full)',
-        padding: '6px 12px',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+        border: '1px solid var(--hairline-strong)',
+        borderRadius: '12px',
+        padding: '6px 8px 6px 14px',
       }}>
         <input
           type="text"
-          placeholder="Ask for posing advice (e.g., 'What do I do with my hands at a cafe?')..."
+          placeholder="Ask about posing, hands, angles, or settings"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -353,43 +342,40 @@ export const AICoachChat: React.FC<AICoachChatProps> = ({
             flex: 1,
             background: 'none',
             border: 'none',
-            color: '#ffffff',
+            color: 'var(--text-primary)',
             fontSize: '14px',
-            padding: '8px 4px',
+            padding: '6px 0',
           }}
         />
 
         <button
+          type="button"
           onClick={toggleSpeechRecognition}
-          style={{
-            width: '34px',
-            height: '34px',
-            borderRadius: '50%',
-            backgroundColor: isListening ? '#ef4444' : 'rgba(255, 255, 255, 0.08)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-          }}
-          title={isListening ? 'Listening...' : 'Speak Question'}
-        >
-          {isListening ? <MicOff size={16} /> : <Mic size={16} />}
-        </button>
-
-        <button
-          onClick={() => handleSend()}
           style={{
             width: '36px',
             height: '36px',
-            borderRadius: '50%',
-            backgroundColor: '#3b82f6',
+            borderRadius: '8px',
+            backgroundColor: isListening ? 'var(--negative-subtle)' : 'var(--bg-raised)',
+            border: isListening ? '1px solid var(--negative-border)' : '1px solid var(--hairline)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#ffffff',
+            color: isListening ? 'var(--negative)' : 'var(--text-secondary)',
           }}
+          title={isListening ? 'Stop listening' : 'Voice input'}
+          aria-label={isListening ? 'Stop listening' : 'Voice input'}
         >
-          <Send size={16} />
+          {isListening ? <MicOff size={16} strokeWidth={1.5} /> : <Mic size={16} strokeWidth={1.5} />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSend()}
+          className="btn-primary"
+          style={{ width: '36px', height: '36px', padding: 0 }}
+          aria-label="Send message"
+        >
+          <Send size={15} strokeWidth={1.5} />
         </button>
       </div>
     </div>

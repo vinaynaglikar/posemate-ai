@@ -18,43 +18,41 @@ export const PoseCard: React.FC<PoseCardProps> = ({
   onSelectPose,
   onOpenDetails,
 }) => {
-  const diffColors: Record<string, { bg: string; text: string }> = {
-    Beginner: { bg: 'rgba(16, 185, 129, 0.15)', text: '#34d399' },
-    Intermediate: { bg: 'rgba(245, 158, 11, 0.15)', text: '#fbbf24' },
-    Advanced: { bg: 'rgba(239, 68, 68, 0.15)', text: '#f87171' },
+  const diffDotColor: Record<string, string> = {
+    Beginner: 'var(--positive)',
+    Intermediate: 'var(--accent)',
+    Advanced: 'var(--negative)',
   };
 
-  const diffStyle = diffColors[pose.difficulty] || diffColors.Beginner;
+  const dotColor = diffDotColor[pose.difficulty] || diffDotColor.Beginner;
 
   return (
-    <div
+    <article
+      className="vf-brackets"
       style={{
         backgroundColor: 'var(--bg-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
+        border: '1px solid var(--hairline)',
+        borderRadius: '16px',
+        padding: '8px',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
+        transition: 'border-color var(--dur-fast) var(--ease)',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-3px)';
-        e.currentTarget.style.borderColor = 'var(--border-medium)';
-        e.currentTarget.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.5)';
+        e.currentTarget.style.borderColor = 'var(--hairline-strong)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.borderColor = 'var(--border-subtle)';
-        e.currentTarget.style.boxShadow = 'none';
+        e.currentTarget.style.borderColor = 'var(--hairline)';
       }}
     >
-      {/* Visual Header / Realistic Human Photo Reference */}
+      {/* Visual Stage (16px outer - 8px padding = 8px inner radius) */}
       <div
         onClick={() => onOpenDetails(pose)}
         style={{
-          height: '210px',
-          background: '#090d16',
+          height: '208px',
+          borderRadius: '8px',
+          backgroundColor: 'var(--bg-primary)',
           position: 'relative',
           cursor: 'pointer',
           overflow: 'hidden',
@@ -63,97 +61,95 @@ export const PoseCard: React.FC<PoseCardProps> = ({
         <PoseVisualizer
           pose={pose}
           imageUrl={pose.referenceImage}
-          accentColor={pose.accentColor || '#38bdf8'}
-          badgeText={pose.shotType || 'Real Reference'}
+          accentColor={pose.accentColor}
           interactive={false}
           showModeToggle={false}
         />
 
-        {/* Favorite button */}
+        {/* Bookmark button */}
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite(pose.id);
           }}
           style={{
             position: 'absolute',
-            top: '12px',
-            right: '12px',
-            width: '34px',
-            height: '34px',
-            borderRadius: '50%',
-            backgroundColor: isFavorite ? 'rgba(236, 72, 153, 0.3)' : 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(8px)',
-            border: isFavorite ? '1px solid #ec4899' : '1px solid rgba(255, 255, 255, 0.2)',
+            top: '8px',
+            right: '8px',
+            width: '32px',
+            height: '32px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-hud)',
+            border: isFavorite ? '1px solid var(--accent-border)' : '1px solid var(--hairline-strong)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: isFavorite ? '#ec4899' : '#ffffff',
+            color: isFavorite ? 'var(--accent)' : 'var(--text-primary)',
             zIndex: 10,
-            transition: 'all 0.2s ease',
           }}
-          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          title={isFavorite ? 'Remove from saved poses' : 'Save pose'}
+          aria-label={isFavorite ? 'Remove from saved poses' : 'Save pose'}
         >
-          <Bookmark size={15} fill={isFavorite ? '#ec4899' : 'none'} />
+          <Bookmark size={15} strokeWidth={1.5} fill={isFavorite ? 'var(--accent)' : 'none'} />
         </button>
 
-        {/* Bottom Metadata Badges */}
+        {/* Bottom metadata */}
         <div style={{
           position: 'absolute',
-          bottom: '10px',
-          left: '12px',
-          right: '12px',
+          bottom: '8px',
+          left: '8px',
+          right: '8px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: '8px',
           zIndex: 10,
           pointerEvents: 'none',
         }}>
           <span style={{
             fontSize: '11px',
-            fontWeight: 600,
-            padding: '3px 8px',
-            borderRadius: 'var(--radius-full)',
-            backgroundColor: 'rgba(0, 0, 0, 0.65)',
-            backdropFilter: 'blur(6px)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            color: '#f8fafc',
+            fontWeight: 500,
+            padding: '2px 8px',
+            borderRadius: '6px',
+            backgroundColor: 'var(--bg-hud)',
+            border: '1px solid var(--hairline)',
+            color: 'var(--text-primary)',
           }}>
             {pose.mobilityLevel}
           </span>
 
           {pose.environmentMatchReason && (
             <span style={{
-              fontSize: '10px',
-              fontWeight: 700,
-              padding: '3px 8px',
-              borderRadius: 'var(--radius-full)',
-              backgroundColor: 'rgba(16, 185, 129, 0.85)',
-              color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(16, 185, 129, 0.4)',
+              fontSize: '11px',
+              fontWeight: 500,
+              padding: '2px 8px',
+              borderRadius: '6px',
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--positive-border)',
+              color: 'var(--positive)',
             }}>
-              Matched to Scene
+              Scene match
             </span>
           )}
         </div>
       </div>
 
       {/* Card Body */}
-      <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+      <div style={{ padding: '12px 8px 8px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', gap: '8px' }}>
           <span style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            padding: '2px 8px',
-            borderRadius: '4px',
-            backgroundColor: diffStyle.bg,
-            color: diffStyle.text,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '12px',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
           }}>
-            {pose.difficulty}
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: dotColor }} />
+            <span>{pose.difficulty}</span>
           </span>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {pose.category}
           </span>
         </div>
@@ -162,7 +158,7 @@ export const PoseCard: React.FC<PoseCardProps> = ({
           onClick={() => onOpenDetails(pose)}
           style={{
             fontSize: '16px',
-            fontWeight: 700,
+            fontWeight: 500,
             color: 'var(--text-primary)',
             marginBottom: '6px',
             cursor: 'pointer',
@@ -174,8 +170,8 @@ export const PoseCard: React.FC<PoseCardProps> = ({
         <p style={{
           fontSize: '13px',
           color: 'var(--text-secondary)',
-          lineHeight: '1.4',
-          marginBottom: '14px',
+          lineHeight: 1.45,
+          marginBottom: '16px',
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
@@ -185,57 +181,39 @@ export const PoseCard: React.FC<PoseCardProps> = ({
           {pose.description}
         </p>
 
-        {/* Action Buttons */}
+        {/* Actions */}
         <div style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}>
           <button
+            type="button"
             onClick={() => onSelectPose(pose)}
-            style={{
-              flex: 1,
-              backgroundColor: 'rgba(59, 130, 246, 0.15)',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              color: '#60a5fa',
-              padding: '8px 12px',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '13px',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#3b82f6';
-              e.currentTarget.style.color = '#ffffff';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.15)';
-              e.currentTarget.style.color = '#60a5fa';
-            }}
+            className="btn-secondary"
+            style={{ flex: 1, height: '36px', fontSize: '13px' }}
           >
-            <Camera size={14} />
-            <span>Pose Live</span>
+            <Camera size={15} strokeWidth={1.5} />
+            <span>Pose live</span>
           </button>
 
           <button
+            type="button"
             onClick={() => onOpenDetails(pose)}
             style={{
               width: '36px',
               height: '36px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid var(--border-subtle)',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-primary)',
+              border: '1px solid var(--hairline)',
               color: 'var(--text-secondary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
-            title="View Details & Instructions"
+            title="Pose instructions"
+            aria-label={`Inspect ${pose.name} instructions`}
           >
-            <Info size={16} />
+            <Info size={16} strokeWidth={1.5} />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

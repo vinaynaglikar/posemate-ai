@@ -4,7 +4,7 @@ import { AvatarRig } from '../services/AvatarRig';
 import { AvatarTheme, BodySilhouette, JointFeedbackMap, PhotographyPose3D } from '../types/avatar3D';
 import { LandmarkPoint } from '../types';
 import { poseMotionTracker } from '../services/poseMotionTracker';
-import { X, Lock, Unlock, Move, ZoomIn, RotateCcw, Sparkles } from 'lucide-react';
+import { X, Lock, Unlock, Move, ZoomIn, RotateCcw } from 'lucide-react';
 
 export interface ARViewfinderOverlayProps {
   pose?: PhotographyPose3D | null;
@@ -258,8 +258,8 @@ export const ARViewfinderOverlay: React.FC<ARViewfinderOverlayProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: '20px',
-          left: '20px',
+          top: '16px',
+          left: '16px',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
@@ -271,31 +271,29 @@ export const ARViewfinderOverlay: React.FC<ARViewfinderOverlayProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            padding: '5px 12px',
-            borderRadius: '20px',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            color: '#38bdf8',
+            padding: '6px 12px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-hud)',
+            border: '1px solid var(--accent-border)',
+            color: 'var(--accent)',
             fontSize: '12px',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
+            fontWeight: 500,
           }}
         >
-          <Sparkles size={14} color="#38bdf8" />
-          <span>AR Spatial Viewfinder</span>
+          <Move size={14} strokeWidth={1.5} />
+          <span>AR floor placement</span>
         </div>
 
         {pose && (
           <div
             style={{
-              padding: '5px 10px',
+              padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(0, 0, 0, 0.65)',
-              color: '#ffffff',
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-primary)',
               fontSize: '12px',
-              fontWeight: 600,
+              fontWeight: 500,
             }}
           >
             {pose.name}
@@ -305,73 +303,69 @@ export const ARViewfinderOverlay: React.FC<ARViewfinderOverlayProps> = ({
 
       {/* Close AR Button */}
       <button
+        type="button"
         onClick={onClose}
         style={{
           position: 'absolute',
-          top: '20px',
-          right: '20px',
-          width: '40px',
-          height: '40px',
-          borderRadius: '50%',
-          backgroundColor: 'rgba(15, 23, 42, 0.85)',
-          backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
-          color: '#ffffff',
+          top: '16px',
+          right: '16px',
+          width: '36px',
+          height: '36px',
+          borderRadius: '8px',
+          backgroundColor: 'var(--bg-hud)',
+          border: '1px solid var(--hairline-strong)',
+          color: 'var(--text-primary)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          cursor: 'pointer',
           zIndex: 30,
         }}
-        title="Exit AR Mode"
+        title="Exit AR mode"
+        aria-label="Exit AR mode"
       >
-        <X size={20} />
+        <X size={16} strokeWidth={1.5} />
       </button>
 
       {/* Floating Spatial Placement Controls */}
       <div
         style={{
           position: 'absolute',
-          bottom: '90px',
+          bottom: '88px',
           left: '50%',
           transform: 'translateX(-50%)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 16px',
-          borderRadius: '30px',
-          backgroundColor: 'rgba(15, 23, 42, 0.88)',
-          backdropFilter: 'blur(14px)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
-          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
+          padding: '8px 12px',
+          borderRadius: '8px',
+          backgroundColor: 'var(--bg-hud)',
+          border: '1px solid var(--hairline-strong)',
           zIndex: 30,
         }}
       >
-        {/* Lock/Unlock Drag */}
         <button
+          type="button"
           onClick={() => setIsLocked(!isLocked)}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            padding: '6px 10px',
-            borderRadius: '16px',
-            backgroundColor: isLocked ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)',
-            border: isLocked ? '1px solid #ef4444' : '1px solid #10b981',
-            color: '#ffffff',
-            fontSize: '11px',
-            fontWeight: 700,
-            cursor: 'pointer',
+            gap: '6px',
+            padding: '4px 10px',
+            borderRadius: '6px',
+            backgroundColor: isLocked ? 'var(--negative-subtle)' : 'var(--positive-subtle)',
+            border: isLocked ? '1px solid var(--negative-border)' : '1px solid var(--positive-border)',
+            color: 'var(--text-primary)',
+            fontSize: '12px',
+            fontWeight: 500,
           }}
-          title={isLocked ? 'Unlock floor dragging' : 'Lock avatar position'}
+          title={isLocked ? 'Unlock floor dragging' : 'Lock figure position'}
         >
-          {isLocked ? <Lock size={12} /> : <Unlock size={12} />}
+          {isLocked ? <Lock size={14} strokeWidth={1.5} /> : <Unlock size={14} strokeWidth={1.5} />}
           <span>{isLocked ? 'Locked' : 'Unlocked'}</span>
         </button>
 
-        {/* Distance / Scale Slider */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <ZoomIn size={14} color="#94a3b8" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <ZoomIn size={16} strokeWidth={1.5} color="var(--text-muted)" />
           <input
             type="range"
             min="0.55"
@@ -379,13 +373,13 @@ export const ARViewfinderOverlay: React.FC<ARViewfinderOverlayProps> = ({
             step="0.05"
             value={scale}
             onChange={(e) => setScale(Number(e.target.value))}
-            style={{ width: '80px', accentColor: '#38bdf8', cursor: 'pointer' }}
-            title="Adjust avatar distance / scale"
+            style={{ width: '80px', accentColor: 'var(--accent)', cursor: 'pointer' }}
+            title="Adjust figure distance scale"
           />
         </div>
 
-        {/* Re-center button */}
         <button
+          type="button"
           onClick={() => {
             setPosX(0);
             setPosZ(0);
@@ -395,37 +389,36 @@ export const ARViewfinderOverlay: React.FC<ARViewfinderOverlayProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '4px',
-            padding: '6px 10px',
-            borderRadius: '16px',
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            color: '#cbd5e1',
-            fontSize: '11px',
-            fontWeight: 600,
-            cursor: 'pointer',
+            padding: '4px 10px',
+            borderRadius: '6px',
+            backgroundColor: 'var(--bg-raised)',
+            border: '1px solid var(--hairline)',
+            color: 'var(--text-secondary)',
+            fontSize: '12px',
+            fontWeight: 500,
           }}
-          title="Re-center avatar on floor"
+          title="Re-center figure"
         >
-          <RotateCcw size={12} />
+          <RotateCcw size={14} strokeWidth={1.5} />
           <span>Center</span>
         </button>
       </div>
 
-      {/* Help hint badge */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '60px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          fontSize: '11px',
-          color: '#cbd5e1',
-          textShadow: '0 2px 4px rgba(0, 0, 0, 0.8)',
-          pointerEvents: 'none',
-        }}
-      >
-        {!isLocked && '🖐️ Touch & drag across screen to place avatar on room floor'}
-      </div>
+      {!isLocked && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '56px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            fontSize: '12px',
+            color: 'var(--text-secondary)',
+            pointerEvents: 'none',
+          }}
+        >
+          Drag across the frame to position the 3D figure on the floor
+        </div>
+      )}
     </div>
   );
 };

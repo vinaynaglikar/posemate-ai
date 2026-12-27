@@ -1,7 +1,7 @@
 import React from 'react';
 import { PhotographyPose3D } from '../types/avatar3D';
 import { PHOTOGRAPHY_3D_POSES } from '../data/photographyPoses3D';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface PoseControllerProps {
   currentPose: PhotographyPose3D;
@@ -32,89 +32,73 @@ export const PoseController: React.FC<PoseControllerProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px',
-        backgroundColor: 'rgba(15, 23, 42, 0.8)',
-        backdropFilter: 'blur(12px)',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        gap: '16px',
+        backgroundColor: 'var(--bg-card)',
+        borderRadius: '12px',
+        border: '1px solid var(--hairline)',
         padding: '16px',
       }}
     >
-      {/* Header with Navigation Carousel */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#38bdf8',
-            }}
-          >
-            <Sparkles size={16} />
+      {/* Header with carousel controls */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <div>
+          <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+            Studio pose presets
           </div>
-          <div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-              Dynamic Photography Pose
-            </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Pose {currentIndex + 1} of {PHOTOGRAPHY_3D_POSES.length} • {currentPose.category}
-            </div>
+          <div className="mono-num" style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            {currentIndex + 1} / {PHOTOGRAPHY_3D_POSES.length} · {currentPose.category}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <button
+            type="button"
             onClick={handlePrev}
             style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#ffffff',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-secondary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
             }}
-            title="Previous Pose"
+            title="Previous pose"
+            aria-label="Previous pose"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} strokeWidth={1.5} />
           </button>
           <button
+            type="button"
             onClick={handleNext}
             style={{
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#ffffff',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-secondary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
             }}
-            title="Next Pose"
+            title="Next pose"
+            aria-label="Next pose"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={16} strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      {/* Horizontal Pose Selection Strip */}
+      {/* Horizontal pose selection strip */}
       <div
         style={{
           display: 'flex',
           gap: '8px',
           overflowX: 'auto',
           paddingBottom: '4px',
-          scrollbarWidth: 'thin',
         }}
       >
         {PHOTOGRAPHY_3D_POSES.map((pose, idx) => {
@@ -122,37 +106,37 @@ export const PoseController: React.FC<PoseControllerProps> = ({
           return (
             <button
               key={pose.id}
+              type="button"
               onClick={() => onSelectPose(pose)}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                padding: '8px 12px',
-                minWidth: '150px',
-                borderRadius: '10px',
-                border: isSelected ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.08)',
-                backgroundColor: isSelected ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                boxShadow: isSelected ? '0 0 12px rgba(56, 189, 248, 0.25)' : 'none',
-                cursor: 'pointer',
+                padding: '10px 12px',
+                minWidth: '148px',
+                borderRadius: '8px',
+                border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-primary)',
+                boxShadow: isSelected ? 'var(--highlight-top)' : 'none',
                 textAlign: 'left',
-                transition: 'all 0.2s ease',
               }}
             >
               <div
+                className="mono-num"
                 style={{
                   fontSize: '11px',
-                  fontWeight: 700,
-                  color: isSelected ? '#38bdf8' : '#94a3b8',
-                  marginBottom: '2px',
+                  fontWeight: 500,
+                  color: isSelected ? 'var(--accent)' : 'var(--text-muted)',
+                  marginBottom: '4px',
                 }}
               >
-                #{idx + 1}
+                {String(idx + 1).padStart(2, '0')}
               </div>
               <div
                 style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: isSelected ? '#ffffff' : '#cbd5e1',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -161,7 +145,7 @@ export const PoseController: React.FC<PoseControllerProps> = ({
               >
                 {pose.name}
               </div>
-              <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {pose.shotType}
               </div>
             </button>
@@ -169,60 +153,56 @@ export const PoseController: React.FC<PoseControllerProps> = ({
         })}
       </div>
 
-      {/* Current Pose Details Card */}
+      {/* Current pose details card */}
       <div
         style={{
-          backgroundColor: 'rgba(0, 0, 0, 0.25)',
-          borderRadius: '10px',
-          padding: '12px',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
+          backgroundColor: 'var(--bg-primary)',
+          borderRadius: '8px',
+          padding: '16px',
+          border: '1px solid var(--hairline)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-          <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
+          <h4 style={{ fontSize: '15px', fontWeight: 500, color: 'var(--text-primary)' }}>
             {currentPose.name}
           </h4>
           <span
             style={{
-              fontSize: '11px',
-              padding: '2px 8px',
-              borderRadius: '4px',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              color: '#38bdf8',
-              fontWeight: 600,
+              fontSize: '12px',
+              color: 'var(--accent)',
+              fontWeight: 500,
             }}
           >
             {currentPose.vibe}
           </span>
         </div>
 
-        <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 12px 0', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
           {currentPose.description}
         </p>
 
-        {/* Photography Arrangement Grid */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: '8px',
-            fontSize: '11px',
+            fontSize: '12px',
           }}
         >
-          <div style={{ color: '#94a3b8' }}>
-            <strong style={{ color: '#ffffff' }}>Head & Gaze:</strong>{' '}
+          <div style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Head & gaze: </span>
             {currentPose.bodyArrangementText.head}
           </div>
-          <div style={{ color: '#94a3b8' }}>
-            <strong style={{ color: '#ffffff' }}>Arms & Hands:</strong>{' '}
+          <div style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Arms & hands: </span>
             {currentPose.bodyArrangementText.armsAndHands}
           </div>
-          <div style={{ color: '#94a3b8' }}>
-            <strong style={{ color: '#ffffff' }}>Legs & Balance:</strong>{' '}
+          <div style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Legs & balance: </span>
             {currentPose.bodyArrangementText.legsAndFeet}
           </div>
-          <div style={{ color: '#38bdf8' }}>
-            <strong style={{ color: '#ffffff' }}>Camera Setup:</strong>{' '}
+          <div style={{ color: 'var(--text-secondary)' }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Camera setup: </span>
             {currentPose.cameraAdviceText.angle}
           </div>
         </div>

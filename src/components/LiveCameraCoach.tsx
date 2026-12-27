@@ -5,7 +5,9 @@ import {
   Volume2,
   VolumeX,
   Grid,
-  Sparkles,
+  Focus,
+  Globe,
+  Users,
   ChevronDown,
   ChevronUp,
   AlertTriangle,
@@ -229,11 +231,11 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
       let desc = 'Camera permission denied or camera device is not accessible.';
       if (lastError instanceof DOMException) {
         if (lastError.name === 'NotAllowedError' || lastError.name === 'PermissionDeniedError') {
-          desc = 'Camera permission was blocked. Please click the lock icon 🔒 or camera icon in the browser address bar and choose "Allow".';
+          desc = 'Camera permission was blocked. Open site settings in the browser address bar and allow camera access.';
         } else if (lastError.name === 'NotFoundError' || lastError.name === 'DevicesNotFoundError') {
-          desc = 'No physical webcam found on this device. You can click "Studio Simulation Mode" below to test live posing without a webcam!';
+          desc = 'No physical camera found on this device. Use Studio Simulation Mode below to test live pose coaching.';
         } else if (lastError.name === 'NotReadableError' || lastError.name === 'TrackStartError') {
-          desc = 'Your camera is currently in use by another program (e.g. Zoom, Teams, Discord). Please close other camera apps or switch to Studio Simulation Mode.';
+          desc = 'Your camera is currently in use by another app. Close other camera apps or switch to Studio Simulation Mode.';
         } else if (lastError.name === 'OverconstrainedError') {
           desc = 'The requested video settings are not supported by your camera hardware.';
         }
@@ -857,15 +859,18 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
       {screenFlash && <div className="flash-overlay" />}
 
       {/* Main Video & Overlay Viewport */}
-      <div style={{
-        position: 'relative',
-        flex: 1,
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#07090e',
-      }}>
+      <div
+        className={`vf-brackets ${matchResult?.isMatched ? 'is-locked' : hasPersonDetected ? 'is-active' : ''}`}
+        style={{
+          position: 'relative',
+          flex: 1,
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'var(--bg-deep)',
+        }}
+      >
         {/* Real-time Video Stream */}
         <video
           ref={videoRef}
@@ -899,18 +904,19 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
             className="animate-pop"
             style={{
               position: 'absolute',
-              width: '120px',
-              height: '120px',
+              width: '112px',
+              height: '112px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(0, 0, 0, 0.75)',
-              border: '4px solid #3b82f6',
-              boxShadow: '0 0 40px rgba(59, 130, 246, 0.8)',
+              backgroundColor: 'var(--bg-hud)',
+              border: '2px solid var(--accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '56px',
-              fontWeight: 800,
-              color: '#ffffff',
+              fontFamily: 'var(--font-mono)',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: '48px',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
               zIndex: 30,
             }}
           >
@@ -923,7 +929,7 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           <div style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(9, 12, 19, 0.96)',
+            backgroundColor: 'var(--bg-primary)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -934,59 +940,46 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
             overflowY: 'auto',
           }}>
             <div style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(239, 68, 68, 0.15)',
+              width: '56px',
+              height: '56px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--negative-subtle)',
+              border: '1px solid var(--negative-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginBottom: '14px',
+              marginBottom: '16px',
             }}>
-              <AlertTriangle size={32} color="#ef4444" />
+              <AlertTriangle size={24} strokeWidth={1.5} color="var(--negative)" />
             </div>
 
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
-              Camera Access Needed
+            <h3 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
+              Camera access required
             </h3>
 
-            <p style={{ fontSize: '14px', color: '#f87171', maxWidth: '480px', marginBottom: '20px', lineHeight: '1.5' }}>
-              {errorMessage || 'Camera is not accessible. Please check browser permissions or choose an alternative below.'}
+            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '460px', marginBottom: '20px', lineHeight: 1.5 }}>
+              {errorMessage || 'Camera is not accessible. Check browser permissions or choose an alternative below.'}
             </p>
 
             {/* Main Action Buttons */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '24px' }}>
-              <button
-                onClick={startCamera}
-                className="btn-primary"
-                style={{ padding: '10px 20px', fontSize: '14px' }}
-              >
-                <RefreshCw size={16} />
-                <span>Retry Camera Permission</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '24px' }}>
+              <button type="button" onClick={startCamera} className="btn-primary">
+                <RefreshCw size={16} strokeWidth={1.5} />
+                <span>Retry camera</span>
+              </button>
+
+              <button type="button" onClick={startVirtualStudioCamera} className="btn-accent">
+                <Play size={16} strokeWidth={1.5} />
+                <span>Studio simulation</span>
               </button>
 
               <button
-                onClick={startVirtualStudioCamera}
-                className="btn-secondary"
-                style={{
-                  padding: '10px 20px',
-                  fontSize: '14px',
-                  borderColor: '#a855f7',
-                  color: '#c084fc',
-                  backgroundColor: 'rgba(168, 85, 247, 0.15)',
-                }}
-              >
-                <Play size={16} />
-                <span>Try Studio Simulation Camera</span>
-              </button>
-
-              <button
+                type="button"
                 onClick={() => testPhotoInputRef.current?.click()}
                 className="btn-secondary"
-                style={{ padding: '10px 20px', fontSize: '14px' }}
               >
-                <Upload size={16} />
-                <span>Upload Test Photo</span>
+                <Upload size={16} strokeWidth={1.5} />
+                <span>Upload test photo</span>
               </button>
               <input
                 ref={testPhotoInputRef}
@@ -1000,22 +993,21 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
             {/* Quick Unblock Instructions */}
             <div style={{
               maxWidth: '460px',
-              padding: '14px 18px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid var(--border-subtle)',
+              padding: '16px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline)',
               textAlign: 'left',
-              fontSize: '12px',
+              fontSize: '13px',
               color: 'var(--text-secondary)',
-              lineHeight: '1.6',
+              lineHeight: 1.6,
             }}>
-              <strong style={{ color: '#ffffff', display: 'block', marginBottom: '4px' }}>
-                Quick Browser Permission Fix:
-              </strong>
-              <div>• Look at the address bar next to <code>localhost:5173</code></div>
-              <div>• Click the lock icon 🔒 or site settings icon</div>
-              <div>• Set <strong>Camera</strong> to <strong>Allow</strong> and refresh page</div>
-              <div>• If using Windows, check <strong>Windows Privacy &gt; Camera</strong> is turned On</div>
+              <div style={{ color: 'var(--text-primary)', fontWeight: 500, marginBottom: '4px' }}>
+                Browser camera checklist
+              </div>
+              <div>Open site permissions in the address bar next to localhost:5173</div>
+              <div>Set Camera to Allow and reload the page</div>
+              <div>On Windows, confirm Settings &gt; Privacy &gt; Camera is enabled</div>
             </div>
           </div>
         )}
@@ -1025,23 +1017,22 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: '12px',
-              backgroundColor: 'rgba(15, 23, 42, 0.9)',
-              border: '1px solid rgba(56, 189, 248, 0.4)',
-              color: '#38bdf8',
-              padding: '6px 14px',
-              borderRadius: '20px',
+              top: '16px',
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--hairline-strong)',
+              color: 'var(--text-secondary)',
+              padding: '6px 12px',
+              borderRadius: '8px',
               fontSize: '12px',
-              fontWeight: 600,
+              fontWeight: 500,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
               zIndex: 35,
-              backdropFilter: 'blur(8px)',
             }}
           >
-            <RefreshCw size={14} className="animate-spin" />
-            <span>Loading MediaPipe AI Vision...</span>
+            <RefreshCw size={14} strokeWidth={1.5} className="animate-spin" />
+            <span>Loading pose vision model...</span>
           </div>
         )}
 
@@ -1049,33 +1040,33 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: '12px',
-              backgroundColor: 'rgba(239, 68, 68, 0.95)',
-              color: '#ffffff',
-              padding: '6px 14px',
-              borderRadius: '20px',
+              top: '16px',
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--negative-border)',
+              color: 'var(--text-primary)',
+              padding: '6px 12px',
+              borderRadius: '8px',
               fontSize: '12px',
-              fontWeight: 600,
+              fontWeight: 500,
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8px',
               zIndex: 35,
-              boxShadow: '0 4px 14px rgba(239, 68, 68, 0.4)',
             }}
           >
-            <AlertTriangle size={14} />
-            <span>Tracking unavailable.</span>
+            <AlertTriangle size={14} strokeWidth={1.5} color="var(--negative)" />
+            <span>Pose tracking unavailable</span>
             <button
+              type="button"
               onClick={initDetector}
               style={{
-                backgroundColor: '#ffffff',
-                color: '#ef4444',
-                border: 'none',
+                backgroundColor: 'var(--bg-raised)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--hairline)',
                 borderRadius: '6px',
                 padding: '2px 8px',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: 500,
               }}
             >
               Retry
@@ -1083,7 +1074,7 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           </div>
         )}
 
-        {/* Top HUD: Real-time Correction Pill & Match Bar */}
+        {/* Top HUD: Real-time Correction & Match Bar */}
         <div style={{
           position: 'absolute',
           top: '16px',
@@ -1092,56 +1083,50 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '10px',
+          gap: '8px',
           zIndex: 25,
           pointerEvents: 'none',
         }}>
-          {/* Actionable Feedback Pill */}
+          {/* Actionable Feedback Bar */}
           <div
             style={{
               pointerEvents: 'auto',
-              backgroundColor: matchResult?.isMatched
-                ? 'rgba(16, 185, 129, 0.88)'
-                : 'rgba(15, 20, 32, 0.85)',
-              backdropFilter: 'blur(16px)',
+              backgroundColor: 'var(--bg-hud)',
               border: matchResult?.isMatched
-                ? '1px solid rgba(52, 211, 153, 0.6)'
-                : '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-full)',
-              padding: '10px 20px',
-              boxShadow: matchResult?.isMatched
-                ? '0 0 24px rgba(16, 185, 129, 0.5)'
-                : '0 8px 24px rgba(0, 0, 0, 0.6)',
+                ? '1px solid var(--positive-border)'
+                : '1px solid var(--hairline-strong)',
+              borderRadius: '8px',
+              padding: '8px 16px',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8px',
               maxWidth: '92%',
-              transition: 'all 0.25s ease',
+              transition: 'border-color var(--dur-med) var(--ease)',
             }}
           >
             {matchResult?.isMatched ? (
-              <CheckCircle2 size={20} color="#ffffff" />
+              <CheckCircle2 size={16} strokeWidth={1.5} color="var(--positive)" />
             ) : (
-              <Sparkles size={18} color="#38bdf8" />
+              <Focus size={16} strokeWidth={1.5} color="var(--accent)" />
             )}
             <span style={{
-              fontSize: '14px',
-              fontWeight: 600,
-              color: '#ffffff',
+              fontSize: '13px',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
               textAlign: 'center',
             }}>
               {detectorStatus === 'loading'
-                ? (guidanceLang === 'hi' ? 'एआई विजन शुरू हो रहा है...' : 'Initializing AI vision...')
+                ? (guidanceLang === 'hi' ? 'एआई विजन शुरू हो रहा है...' : 'Initializing pose vision')
                 : !hasPersonDetected
-                ? (guidanceLang === 'hi' ? 'कैमरा के सामने आएं...' : 'Step into camera view — looking for person...')
+                ? (guidanceLang === 'hi' ? 'कैमरा के सामने आएं...' : 'Step into frame to begin tracking')
                 : poseMatcher.getLocalizedCue(
-                    matchResult?.primaryCorrection || 'Position yourself inside the camera frame...',
+                    matchResult?.primaryCorrection || 'Align your shoulders inside the frame',
                     guidanceLang
                   )}
             </span>
           </div>
 
-          {/* Secondary Stats: Match % & Distance advice & Lang Toggle */}
+          {/* Secondary Stats */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -1150,31 +1135,29 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
             gap: '8px',
             pointerEvents: 'auto',
           }}>
-            {/* Match score chip */}
             <div style={{
-              backgroundColor: 'rgba(0, 0, 0, 0.6)',
-              backdropFilter: 'blur(10px)',
-              borderRadius: 'var(--radius-full)',
-              padding: '4px 12px',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: 'var(--bg-hud)',
+              borderRadius: '8px',
+              padding: '4px 10px',
+              border: '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
               fontSize: '12px',
-              fontWeight: 700,
-              color: matchResult?.isMatched ? '#34d399' : '#60a5fa',
+              fontWeight: 500,
+              color: matchResult?.isMatched ? 'var(--positive)' : 'var(--text-primary)',
             }}>
-              <div style={{
-                width: '8px',
-                height: '8px',
+              <span style={{
+                width: '6px',
+                height: '6px',
                 borderRadius: '50%',
-                backgroundColor: matchResult?.isMatched ? '#10b981' : '#3b82f6',
+                backgroundColor: matchResult?.isMatched ? 'var(--positive)' : 'var(--accent)',
               }} />
-              <span>{matchResult?.overallScore ?? 0}% MATCH</span>
+              <span className="mono-num">{matchResult?.overallScore ?? 0}% match</span>
             </div>
 
-            {/* Language toggle chip */}
             <button
+              type="button"
               onClick={() => {
                 const nextLang = guidanceLang === 'en' ? 'hi' : 'en';
                 setGuidanceLang(nextLang);
@@ -1182,231 +1165,215 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
               }}
               title="Toggle voice guidance language"
               style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                backdropFilter: 'blur(10px)',
-                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--bg-hud)',
+                borderRadius: '8px',
                 padding: '4px 10px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                border: '1px solid var(--hairline)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#38bdf8',
-                cursor: 'pointer',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 500,
+                color: 'var(--text-secondary)',
               }}
             >
-              <span>{guidanceLang === 'en' ? '🌐 EN' : '🌐 HI'}</span>
+              <Globe size={14} strokeWidth={1.5} />
+              <span className="mono-num">{guidanceLang === 'en' ? 'EN' : 'HI'}</span>
             </button>
 
-            {/* Duo mode badge */}
             {currentPose.category === 'Couples & Duo' && (
               <div
                 style={{
-                  backgroundColor: 'rgba(236, 72, 153, 0.25)',
-                  border: '1px solid rgba(244, 114, 182, 0.5)',
-                  backdropFilter: 'blur(10px)',
-                  borderRadius: 'var(--radius-full)',
-                  padding: '4px 12px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#f472b6',
+                  backgroundColor: 'var(--bg-hud)',
+                  border: '1px solid var(--accent-border)',
+                  borderRadius: '8px',
+                  padding: '4px 10px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--accent)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: '6px',
                 }}
               >
-                <span>👥 Duo Mode</span>
+                <Users size={14} strokeWidth={1.5} />
+                <span>Duo mode</span>
               </div>
             )}
 
-            {/* Distance feedback chip */}
             {matchResult?.bodyVisibility?.distanceFeedback && (
               <div style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                backdropFilter: 'blur(10px)',
-                borderRadius: 'var(--radius-full)',
-                padding: '4px 12px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                backgroundColor: 'var(--bg-hud)',
+                borderRadius: '8px',
+                padding: '4px 10px',
+                border: '1px solid var(--hairline)',
                 fontSize: '12px',
-                fontWeight: 600,
+                fontWeight: 500,
                 color: matchResult.bodyVisibility.distanceFeedback === 'Optimal'
-                  ? '#34d399'
-                  : '#fbbf24',
+                  ? 'var(--positive)'
+                  : 'var(--accent)',
               }}>
                 {matchResult.bodyVisibility.distanceFeedback}
               </div>
             )}
 
-            {/* Studio Simulation Mode Badge */}
             {isVirtualCamera && (
               <button
+                type="button"
                 onClick={startCamera}
                 style={{
-                  backgroundColor: 'rgba(168, 85, 247, 0.3)',
-                  backdropFilter: 'blur(10px)',
-                  borderRadius: 'var(--radius-full)',
-                  padding: '4px 12px',
-                  border: '1px solid #a855f7',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#e9d5ff',
-                  cursor: 'pointer',
+                  backgroundColor: 'var(--bg-hud)',
+                  borderRadius: '8px',
+                  padding: '4px 10px',
+                  border: '1px solid var(--accent-border)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--accent)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: '6px',
                 }}
-                title="Click to reconnect physical camera"
+                title="Switch back to physical camera"
               >
-                <span>Studio Simulation</span>
-                <RefreshCw size={10} />
+                <span>Simulation</span>
+                <RefreshCw size={12} strokeWidth={1.5} />
               </button>
             )}
           </div>
         </div>
 
-        {/* Orientation Guide Pill */}
+        {/* Orientation Guide */}
         {orientationAdvice && dismissedOrientationAdvice !== orientationAdvice && (
           <div
             style={{
               position: 'absolute',
-              top: '70px',
+              top: '88px',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 35,
-              backgroundColor: 'rgba(15, 20, 35, 0.92)',
-              backdropFilter: 'blur(12px)',
-              border: '1px solid rgba(234, 179, 8, 0.6)',
-              borderRadius: '24px',
-              padding: '6px 14px',
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--accent-border)',
+              borderRadius: '8px',
+              padding: '6px 12px',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7)',
               maxWidth: '92%',
               pointerEvents: 'auto',
             }}
           >
-            <Smartphone size={14} color="#eab308" />
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#fef08a', whiteSpace: 'nowrap' }}>
+            <Smartphone size={14} strokeWidth={1.5} color="var(--accent)" />
+            <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
               {orientationAdvice}
             </span>
             <button
+              type="button"
               onClick={() => setDismissedOrientationAdvice(orientationAdvice)}
               style={{
-                background: 'none',
-                border: 'none',
-                color: 'rgba(255, 255, 255, 0.6)',
-                cursor: 'pointer',
+                color: 'var(--text-muted)',
                 padding: '2px',
                 display: 'flex',
                 alignItems: 'center',
               }}
-              aria-label="Dismiss orientation recommendation"
+              aria-label="Dismiss orientation notice"
             >
-              <X size={13} />
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         )}
 
-        {/* Realistic Human Pose Reference Picture-in-Picture (PiP) */}
+        {/* Picture-in-Picture Pose Reference */}
         {showPip && (
           <div
+            className="vf-brackets"
             style={{
               position: 'absolute',
-              top: '80px',
+              top: '88px',
               left: '16px',
               zIndex: 30,
-              backgroundColor: 'rgba(12, 16, 29, 0.92)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
-              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline-strong)',
+              borderRadius: '12px',
               overflow: 'hidden',
-              boxShadow: '0 12px 36px rgba(0, 0, 0, 0.85)',
-              width: isPipExpanded ? '280px' : '150px',
-              transition: 'all 0.25s ease',
+              boxShadow: 'var(--shadow-float)',
+              width: isPipExpanded ? '280px' : '160px',
             }}
           >
-            {/* PiP Header */}
             <div
               style={{
                 padding: '6px 10px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'var(--bg-deep)',
+                borderBottom: '1px solid var(--hairline)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Camera size={12} color="#38bdf8" />
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>3D Pose Reference</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Camera size={12} strokeWidth={1.5} color="var(--text-muted)" />
+                <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-primary)' }}>Reference</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <button
+                  type="button"
                   onClick={() => setPipDisplayMode((m) => (m === 'target-pose' ? 'mirror-live' : 'target-pose'))}
                   style={{
-                    background: pipDisplayMode === 'mirror-live' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255, 255, 255, 0.08)',
-                    border: pipDisplayMode === 'mirror-live' ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.15)',
-                    color: pipDisplayMode === 'mirror-live' ? '#34d399' : '#ffffff',
+                    backgroundColor: pipDisplayMode === 'mirror-live' ? 'var(--positive-subtle)' : 'var(--bg-raised)',
+                    border: pipDisplayMode === 'mirror-live' ? '1px solid var(--positive-border)' : '1px solid var(--hairline)',
+                    color: pipDisplayMode === 'mirror-live' ? 'var(--positive)' : 'var(--text-secondary)',
                     borderRadius: '4px',
-                    cursor: 'pointer',
-                    padding: '2px 5px',
+                    padding: '2px 6px',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '3px',
-                    fontSize: '10px',
-                    fontWeight: 700,
+                    gap: '4px',
+                    fontSize: '11px',
+                    fontWeight: 500,
                   }}
-                  title={pipDisplayMode === 'mirror-live' ? 'Switch back to Target Pose' : 'Mirror My Motion in Real-time'}
+                  title={pipDisplayMode === 'mirror-live' ? 'Switch to target pose' : 'Mirror your motion'}
                 >
-                  <Activity size={10} />
+                  <Activity size={11} strokeWidth={1.5} />
                   <span>{pipDisplayMode === 'mirror-live' ? 'Mirror' : 'Target'}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsStudio3DOpen(true)}
                   style={{
-                    background: 'rgba(56, 189, 248, 0.2)',
-                    border: '1px solid rgba(56, 189, 248, 0.4)',
-                    color: '#38bdf8',
+                    backgroundColor: 'var(--bg-raised)',
+                    border: '1px solid var(--hairline)',
+                    color: 'var(--text-secondary)',
                     borderRadius: '4px',
-                    cursor: 'pointer',
-                    padding: '2px 5px',
+                    padding: '2px 6px',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '3px',
-                    fontSize: '10px',
-                    fontWeight: 700,
+                    gap: '4px',
+                    fontSize: '11px',
+                    fontWeight: 500,
                   }}
-                  title="Open Full 3D Pose Studio"
+                  title="Open 3D Pose Studio"
                 >
-                  <Box size={11} />
-                  <span>3D</span>
+                  <Box size={11} strokeWidth={1.5} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsPipExpanded(!isPipExpanded)}
                   style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#94a3b8',
-                    cursor: 'pointer',
+                    color: 'var(--text-muted)',
                     padding: '2px',
                     display: 'flex',
                   }}
-                  title={isPipExpanded ? 'Compact reference' : 'Expand full instructions'}
+                  title={isPipExpanded ? 'Collapse reference' : 'Expand instructions'}
                 >
-                  {isPipExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                  {isPipExpanded ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
 
-            {/* Dynamic 3D Human Avatar & Photography Reference */}
             <div
               style={{
-                height: isPipExpanded ? '260px' : '185px',
+                height: isPipExpanded ? '240px' : '180px',
                 position: 'relative',
                 overflow: 'hidden',
-                backgroundColor: '#090d16',
+                backgroundColor: 'var(--bg-primary)',
               }}
             >
               <PoseVisualizer
@@ -1420,7 +1387,6 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
               />
             </div>
 
-            {/* Expanded Step-by-Step Instructions */}
             {isPipExpanded && (
               <div
                 style={{
@@ -1431,233 +1397,145 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
                   flexDirection: 'column',
                   gap: '8px',
                   fontSize: '12px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderTop: '1px solid var(--hairline)',
                 }}
               >
-                <div style={{ fontWeight: 800, color: '#ffffff', fontSize: '13px' }}>
+                <div style={{ fontWeight: 500, color: 'var(--text-primary)', fontSize: '13px' }}>
                   {currentPose.name}
                 </div>
-                <div style={{ color: '#93c5fd' }}>
-                  <strong style={{ color: '#ffffff' }}>Head & Eyes:</strong>{' '}
+                <div style={{ color: 'var(--text-secondary)' }}>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Head: </span>
                   {currentPose.headDirection || currentPose.bodyArrangement.head}
                 </div>
                 <div style={{ color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: '#ffffff' }}>Hands & Arms:</strong>{' '}
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Hands: </span>
                   {currentPose.handPosition || currentPose.bodyArrangement.armsAndHands}
                 </div>
                 <div style={{ color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: '#ffffff' }}>Legs & Feet:</strong>{' '}
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Legs: </span>
                   {currentPose.legPosition || currentPose.bodyArrangement.legsAndFeet}
                 </div>
-                <div style={{ color: '#fbbf24', fontSize: '11px', marginTop: '2px' }}>
-                  <strong>Camera:</strong> {currentPose.cameraAngle || currentPose.cameraAdvice.angle}
+                <div style={{ color: 'var(--accent)', fontSize: '12px' }}>
+                  <span style={{ fontWeight: 500 }}>Camera: </span>
+                  {currentPose.cameraAngle || currentPose.cameraAdvice.angle}
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Floating Quick Action Overlays on Right Side */}
+        {/* Right Quick Controls Rail */}
         <div style={{
           position: 'absolute',
-          top: '80px',
+          top: '88px',
           right: '16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px',
+          gap: '8px',
           zIndex: 25,
         }}>
-          {/* AR Ground Viewfinder Toggle */}
-          <button
-            onClick={() => setIsARModeOpen(!isARModeOpen)}
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: isARModeOpen ? 'rgba(168, 85, 247, 0.45)' : 'rgba(15, 23, 42, 0.8)',
-              backdropFilter: 'blur(10px)',
-              border: isARModeOpen ? '1px solid #c084fc' : '1px solid rgba(255, 255, 255, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: isARModeOpen ? '#c084fc' : '#ffffff',
-              boxShadow: isARModeOpen ? '0 0 14px rgba(168, 85, 247, 0.5)' : 'none',
-            }}
-            title={isARModeOpen ? 'Exit AR Mode' : 'Enter AR Spatial Ground View'}
-          >
-            <Sparkles size={20} />
-          </button>
+          {[
+            {
+              onClick: () => setIsARModeOpen(!isARModeOpen),
+              active: isARModeOpen,
+              title: isARModeOpen ? 'Exit AR floor placement' : 'AR floor placement',
+              label: 'Toggle AR floor placement',
+              icon: <Focus size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => setIsStudio3DOpen(true),
+              active: isStudio3DOpen,
+              title: 'Open 3D Pose Studio',
+              label: 'Open 3D Pose Studio',
+              icon: <Box size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => setShowPip(!showPip),
+              active: showPip,
+              title: showPip ? 'Hide reference model' : 'Show reference model',
+              label: 'Toggle reference model',
+              icon: <ImageIcon size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user')),
+              active: false,
+              title: 'Flip front or rear camera',
+              label: 'Switch between front and rear camera',
+              icon: <RefreshCw size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => {
+                if (voiceEnabled) poseMatcher.stopSpeaking();
+                setVoiceEnabled(!voiceEnabled);
+              },
+              active: voiceEnabled,
+              title: voiceEnabled ? 'Mute voice coach' : 'Enable voice coach',
+              label: voiceEnabled ? 'Mute voice guidance' : 'Enable voice guidance',
+              icon: voiceEnabled ? <Volume2 size={18} strokeWidth={1.5} /> : <VolumeX size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => setShowGrid(!showGrid),
+              active: showGrid,
+              title: 'Toggle rule-of-thirds grid',
+              label: 'Toggle rule of thirds grid',
+              icon: <Grid size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: () => setShowGhost(!showGhost),
+              active: showGhost,
+              title: 'Toggle ghost alignment outline',
+              label: 'Toggle ghost reference outline',
+              icon: <Zap size={18} strokeWidth={1.5} />,
+            },
+            {
+              onClick: onOpenTripodGuide,
+              active: false,
+              title: 'Tripod placement guide',
+              label: 'Open tripod and camera placement guide',
+              icon: <Compass size={18} strokeWidth={1.5} />,
+            },
+          ].map((btn, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={btn.onClick}
+              aria-label={btn.label}
+              title={btn.title}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '8px',
+                backgroundColor: btn.active ? 'var(--bg-raised)' : 'var(--bg-hud)',
+                border: btn.active ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: btn.active ? 'var(--accent)' : 'var(--text-primary)',
+              }}
+            >
+              {btn.icon}
+            </button>
+          ))}
 
-          {/* 3D Pose Studio Modal Toggle */}
           <button
-            onClick={() => setIsStudio3DOpen(true)}
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: isStudio3DOpen ? 'rgba(56, 189, 248, 0.4)' : 'rgba(15, 23, 42, 0.8)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid #38bdf8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#38bdf8',
-              boxShadow: '0 0 12px rgba(56, 189, 248, 0.35)',
-            }}
-            title="Open Interactive 3D Avatar Pose Studio"
-          >
-            <Box size={20} />
-          </button>
-
-          {/* Toggle Realistic Reference PiP */}
-          <button
-            onClick={() => setShowPip(!showPip)}
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: showPip ? 'rgba(56, 189, 248, 0.4)' : 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: showPip ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title={showPip ? 'Hide Reference Model' : 'Show Reference Model'}
-          >
-            <ImageIcon size={18} />
-          </button>
-
-          {/* Flip camera */}
-          <button
-            onClick={() => setFacingMode((prev) => (prev === 'user' ? 'environment' : 'user'))}
-            aria-label="Switch between front and rear camera"
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title="Flip Front/Rear Camera"
-          >
-            <RefreshCw size={18} />
-          </button>
-
-          {/* Toggle voice guidance */}
-          <button
-            onClick={() => {
-              if (voiceEnabled) poseMatcher.stopSpeaking();
-              setVoiceEnabled(!voiceEnabled);
-            }}
-            aria-label={voiceEnabled ? 'Mute voice guidance' : 'Enable voice guidance'}
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: voiceEnabled ? 'rgba(59, 130, 246, 0.4)' : 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: voiceEnabled ? '1px solid #3b82f6' : '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title={voiceEnabled ? 'Mute Voice Coach' : 'Enable Voice Coach'}
-          >
-            {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          </button>
-
-          {/* Toggle grid */}
-          <button
-            onClick={() => setShowGrid(!showGrid)}
-            aria-label="Toggle rule of thirds grid"
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: showGrid ? 'rgba(59, 130, 246, 0.4)' : 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: showGrid ? '1px solid #3b82f6' : '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title="Toggle Rule-of-Thirds Grid"
-          >
-            <Grid size={18} />
-          </button>
-
-          {/* Toggle Ghost Overlay */}
-          <button
-            onClick={() => setShowGhost(!showGhost)}
-            aria-label="Toggle ghost reference outline"
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: showGhost ? 'rgba(56, 189, 248, 0.4)' : 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: showGhost ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title="Toggle Ghost Pose Skeleton"
-          >
-            <Zap size={18} />
-          </button>
-
-          {/* Tripod Assistant popover trigger */}
-          <button
-            onClick={onOpenTripodGuide}
-            aria-label="Open tripod and camera placement guide"
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-            }}
-            title="Tripod Placement Guide"
-          >
-            <Compass size={18} />
-          </button>
-
-          {/* Burst Mode Toggle */}
-          <button
+            type="button"
             onClick={() => setIsBurstMode(!isBurstMode)}
             aria-label="Toggle 3-shot burst capture"
+            className="mono-num"
             style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundColor: isBurstMode ? 'rgba(236, 72, 153, 0.45)' : 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(10px)',
-              border: isBurstMode ? '1px solid #ec4899' : '1px solid rgba(255, 255, 255, 0.15)',
+              width: '40px',
+              height: '40px',
+              borderRadius: '8px',
+              backgroundColor: isBurstMode ? 'var(--bg-raised)' : 'var(--bg-hud)',
+              border: isBurstMode ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#ffffff',
-              fontSize: '11px',
-              fontWeight: 800,
-              boxShadow: isBurstMode ? '0 0 12px rgba(236, 72, 153, 0.5)' : 'none',
-              transition: 'all 0.15s ease',
+              color: isBurstMode ? 'var(--accent)' : 'var(--text-secondary)',
+              fontSize: '12px',
+              fontWeight: 500,
             }}
-            title={isBurstMode ? 'Burst Mode: 3 Takes Active' : 'Enable 3-Shot Burst Capture'}
+            title={isBurstMode ? 'Burst mode: 3 takes active' : 'Enable 3-shot burst capture'}
           >
             {isBurstMode ? '3x' : '1x'}
           </button>
@@ -1666,55 +1544,60 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
 
       {/* Bottom Controls Bar */}
       <div style={{
-        backgroundColor: '#090c13',
-        borderTop: '1px solid var(--border-subtle)',
-        padding: '16px 20px',
+        backgroundColor: 'var(--bg-deep)',
+        borderTop: '1px solid var(--hairline)',
+        padding: '12px 20px 16px',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
         zIndex: 30,
       }}>
-        {/* Active Pose Header with Switcher Drawer Button */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: '12px',
         }}>
-          <div
+          <button
+            type="button"
             onClick={() => setIsPoseDrawerOpen(!isPoseDrawerOpen)}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              cursor: 'pointer',
-              padding: '4px 8px',
+              padding: '6px 12px',
               borderRadius: '8px',
-              backgroundColor: 'rgba(255, 255, 255, 0.04)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline)',
+              textAlign: 'left',
             }}
           >
             <div style={{
-              width: '10px',
-              height: '10px',
+              width: '8px',
+              height: '8px',
               borderRadius: '50%',
-              backgroundColor: currentPose.accentColor || '#38bdf8',
+              backgroundColor: 'var(--accent)',
             }} />
             <div>
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Target Pose</span>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {currentPose.name}
-                {isPoseDrawerOpen ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', lineHeight: 1.2 }}>
+                Target pose
+              </span>
+              <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span>{currentPose.name}</span>
+                {isPoseDrawerOpen ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronUp size={14} strokeWidth={1.5} />}
               </div>
             </div>
-          </div>
+          </button>
 
           {/* Timer Selector */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            backgroundColor: 'rgba(255, 255, 255, 0.05)',
-            padding: '3px',
-            borderRadius: 'var(--radius-full)',
+            gap: '2px',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--hairline)',
+            padding: '4px',
+            borderRadius: '8px',
           }}>
             {[
               { val: 0, label: 'Off' },
@@ -1724,14 +1607,16 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
             ].map((t) => (
               <button
                 key={t.val}
+                type="button"
                 onClick={() => setTimerSeconds(t.val)}
+                className="mono-num"
                 style={{
                   padding: '4px 10px',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: timerSeconds === t.val ? '#ffffff' : 'var(--text-secondary)',
-                  backgroundColor: timerSeconds === t.val ? '#3b82f6' : 'transparent',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: timerSeconds === t.val ? 'var(--text-primary)' : 'var(--text-muted)',
+                  backgroundColor: timerSeconds === t.val ? 'var(--bg-raised)' : 'transparent',
                 }}
               >
                 {t.label}
@@ -1747,50 +1632,38 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           justifyContent: 'center',
           position: 'relative',
         }}>
-          {/* Auto capture indicator ring */}
-          {preferences.autoCaptureOnMatch && matchResult?.isMatched && (
-            <div
-              style={{
-                position: 'absolute',
-                width: '90px',
-                height: '90px',
-                borderRadius: '50%',
-                border: '3px solid #10b981',
-                boxShadow: '0 0 20px #10b981',
-                animation: 'pulseGlow 1.5s infinite',
-              }}
-            />
-          )}
-
           <button
+            type="button"
             onClick={handleShutterClick}
             aria-label="Capture photo"
             className={`shutter-btn ${matchResult?.isMatched ? 'matched' : ''}`}
-            title="Take Photo"
+            title="Capture photo"
           >
             <div className="shutter-btn-inner" />
           </button>
         </div>
       </div>
 
-      {/* In-Camera Quick Pose Drawer Carousel */}
+      {/* In-Camera Quick Pose Drawer */}
       {isPoseDrawerOpen && (
         <div style={{
           position: 'absolute',
-          bottom: '120px',
-          left: '12px',
-          right: '12px',
-          backgroundColor: 'rgba(15, 20, 34, 0.95)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '14px',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.8)',
+          bottom: '128px',
+          left: '16px',
+          right: '16px',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline-strong)',
+          borderRadius: '12px',
+          padding: '16px',
+          boxShadow: 'var(--shadow-float)',
           zIndex: 35,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>Switch Target Pose</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              Switch target pose
+            </span>
             <button
+              type="button"
               onClick={() => setIsPoseDrawerOpen(false)}
               style={{ color: 'var(--text-muted)', fontSize: '12px' }}
             >
@@ -1799,57 +1672,59 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           </div>
           <div style={{
             display: 'flex',
-            gap: '10px',
+            gap: '8px',
             overflowX: 'auto',
-            paddingBottom: '6px',
+            paddingBottom: '4px',
           }}>
-            {POSE_DATABASE.map((pose) => (
-              <div
-                key={pose.id}
-                onClick={() => {
-                  onPoseChange(pose);
-                  setIsPoseDrawerOpen(false);
-                }}
-                style={{
-                  minWidth: '120px',
-                  borderRadius: '10px',
-                  overflow: 'hidden',
-                  backgroundColor: currentPose.id === pose.id ? 'rgba(59, 130, 246, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                  border: currentPose.id === pose.id ? '1px solid #3b82f6' : '1px solid var(--border-subtle)',
-                  cursor: 'pointer',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ height: '70px', overflow: 'hidden' }}>
-                  <img
-                    src={pose.referenceImage}
-                    alt={pose.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
-                <div style={{ padding: '6px' }}>
-                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {pose.name}
+            {POSE_DATABASE.map((pose) => {
+              const isSelected = currentPose.id === pose.id;
+              return (
+                <button
+                  key={pose.id}
+                  type="button"
+                  onClick={() => {
+                    onPoseChange(pose);
+                    setIsPoseDrawerOpen(false);
+                  }}
+                  style={{
+                    minWidth: '124px',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-primary)',
+                    border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ height: '72px', overflow: 'hidden' }}>
+                    <img
+                      src={pose.referenceImage}
+                      alt={pose.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
                   </div>
-                  <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                    {pose.shotType || pose.difficulty}
+                  <div style={{ padding: '8px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {pose.name}
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      {pose.shotType || pose.difficulty}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Burst Mode Frame Selection Modal */}
+      {/* Burst Mode Selection Modal */}
       {isBurstSelecting && burstFrames.length > 0 && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
             zIndex: 120,
-            backgroundColor: 'rgba(0, 0, 0, 0.88)',
-            backdropFilter: 'blur(10px)',
+            backgroundColor: 'var(--bg-scrim)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1857,14 +1732,17 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select burst frame"
             style={{
-              backgroundColor: '#0f1423',
-              border: '1px solid var(--border-medium)',
-              borderRadius: 'var(--radius-lg)',
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--hairline-strong)',
+              borderRadius: '16px',
               width: '100%',
               maxWidth: '580px',
               padding: '20px',
-              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9)',
+              boxShadow: 'var(--shadow-float)',
               display: 'flex',
               flexDirection: 'column',
               gap: '16px',
@@ -1872,11 +1750,11 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff', margin: 0 }}>
-                  📸 3-Shot Burst Captured
+                <h3 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)', margin: 0 }}>
+                  3-shot burst captured
                 </h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                  Tap your favorite take to review with AI Critic:
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+                  Select a take to review in Photo Critic
                 </p>
               </div>
               <button
@@ -1886,79 +1764,77 @@ export const LiveCameraCoach: React.FC<LiveCameraCoachProps> = ({
                   setBurstFrames([]);
                 }}
                 style={{
-                  background: 'none',
-                  border: 'none',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--bg-raised)',
+                  border: '1px solid var(--hairline)',
                   color: 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 aria-label="Close burst selection"
               >
-                <X size={20} />
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
               {burstFrames.map((frame, idx) => (
-                <div
+                <button
                   key={idx}
+                  type="button"
                   onClick={() => {
                     setIsBurstSelecting(false);
                     setBurstFrames([]);
                     onPhotoCaptured(frame.dataUrl, frame.matchResult, frame.thumbnailUrl);
                   }}
                   style={{
-                    cursor: 'pointer',
-                    border: '2px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--hairline)',
+                    borderRadius: '8px',
                     overflow: 'hidden',
-                    backgroundColor: '#05070b',
-                    transition: 'all 0.15s ease',
+                    backgroundColor: 'var(--bg-primary)',
                     position: 'relative',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#ec4899';
-                    e.currentTarget.style.transform = 'scale(1.03)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                    e.currentTarget.style.transform = 'scale(1)';
+                    textAlign: 'left',
                   }}
                 >
                   <div
+                    className="mono-num"
                     style={{
                       position: 'absolute',
-                      top: '6px',
-                      left: '6px',
-                      backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                      top: '8px',
+                      left: '8px',
+                      backgroundColor: 'var(--bg-hud)',
+                      border: '1px solid var(--hairline)',
                       padding: '2px 6px',
                       borderRadius: '4px',
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: 'var(--text-primary)',
                       zIndex: 2,
                     }}
                   >
-                    Take #{idx + 1}
+                    #{idx + 1}
                   </div>
                   <img
                     src={frame.dataUrl}
-                    alt={`Burst Take ${idx + 1}`}
-                    style={{ width: '100%', height: '140px', objectFit: 'cover', display: 'block' }}
+                    alt={`Burst take ${idx + 1}`}
+                    style={{ width: '100%', height: '144px', objectFit: 'cover', display: 'block' }}
                   />
                   <div
+                    className="mono-num"
                     style={{
-                      padding: '8px 4px',
+                      padding: '8px',
                       textAlign: 'center',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: frame.matchResult.overallScore >= 80 ? '#10b981' : '#38bdf8',
-                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      color: frame.matchResult.overallScore >= 80 ? 'var(--positive)' : 'var(--accent)',
                     }}
                   >
-                    Score: {frame.matchResult.overallScore}%
+                    {frame.matchResult.overallScore}% match
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>

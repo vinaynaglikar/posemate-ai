@@ -28,8 +28,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 110,
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: 'var(--bg-scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -41,67 +40,69 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Settings and Preferences"
+        aria-label="Settings and preferences"
         style={{
-          backgroundColor: '#0f1423',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-lg)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline-strong)',
+          borderRadius: '16px',
           width: '100%',
           maxWidth: '580px',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9)',
+          boxShadow: 'var(--shadow-float)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div style={{
           padding: '16px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--hairline)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sliders size={18} color="#38bdf8" />
-            <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#ffffff' }}>
-              Settings & Preferences
+            <Sliders size={16} strokeWidth={1.5} color="var(--accent)" />
+            <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
+              Settings
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close settings"
             style={{
               width: '32px',
               height: '32px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--text-secondary)',
             }}
           >
-            <X size={18} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Scrollable list */}
-        <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          
+        {/* Body */}
+        <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Match Sensitivity */}
           <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
+            backgroundColor: 'var(--bg-primary)',
+            borderRadius: '12px',
+            border: '1px solid var(--hairline)',
+            padding: '16px',
           }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '4px' }}>
-              Pose Match Sensitivity
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+              Pose match sensitivity
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-              Controls how strictly the AI matches your body angles before signaling a lock.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              Controls how closely your joint angles must match the target pose to lock.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
               {(['Easy', 'Balanced', 'Strict'] as const).map((sens) => {
@@ -109,15 +110,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 return (
                   <button
                     key={sens}
+                    type="button"
                     onClick={() => update('matchSensitivity', sens)}
                     style={{
-                      padding: '8px',
+                      height: '36px',
                       borderRadius: '8px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                      border: isSelected ? '1px solid #3b82f6' : '1px solid var(--border-subtle)',
-                      color: isSelected ? '#ffffff' : 'var(--text-secondary)',
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      backgroundColor: isSelected ? 'var(--bg-raised)' : 'var(--bg-card)',
+                      border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--hairline)',
+                      color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
                     }}
                   >
                     {sens}
@@ -127,160 +129,111 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          {/* Voice Coach & Audio */}
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '2px' }}>
-                Voice Coaching Announcements
+          {/* Toggle Rows */}
+          {[
+            {
+              title: 'Voice coaching cues',
+              desc: 'Speaks posture adjustments aloud while you stand away from the camera.',
+              checked: preferences.speechEnabled,
+              onChange: (v: boolean) => update('speechEnabled', v),
+            },
+            {
+              title: 'Auto-capture on lock',
+              desc: 'Fires the shutter automatically after holding a matched pose for 2 seconds.',
+              checked: preferences.autoCaptureOnMatch,
+              onChange: (v: boolean) => update('autoCaptureOnMatch', v),
+            },
+            {
+              title: 'Save mirrored selfies',
+              desc: 'Saves front-camera photos matching the mirrored viewfinder preview.',
+              checked: preferences.saveMirroredSelfie !== false,
+              onChange: (v: boolean) => update('saveMirroredSelfie', v),
+            },
+            {
+              title: 'High-contrast overlays',
+              desc: 'Increases skeleton guide visibility in bright outdoor daylight.',
+              checked: preferences.highContrast,
+              onChange: (v: boolean) => update('highContrast', v),
+            },
+          ].map((row) => (
+            <label
+              key={row.title}
+              style={{
+                backgroundColor: 'var(--bg-primary)',
+                borderRadius: '12px',
+                border: '1px solid var(--hairline)',
+                padding: '16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                cursor: 'pointer',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '2px' }}>
+                  {row.title}
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  {row.desc}
+                </div>
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Speaks out loud instructions so you can pose away from your phone.
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              checked={preferences.speechEnabled}
-              onChange={(e) => update('speechEnabled', e.target.checked)}
-              style={{ width: '20px', height: '20px', accentColor: '#3b82f6', cursor: 'pointer' }}
-            />
-          </div>
+              <input
+                type="checkbox"
+                checked={row.checked}
+                onChange={(e) => row.onChange(e.target.checked)}
+                style={{ width: '18px', height: '18px', accentColor: 'var(--accent)', cursor: 'pointer', flexShrink: 0 }}
+              />
+            </label>
+          ))}
 
-          {/* Auto-Capture on Match */}
+          {/* Mobility Filter */}
           <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            backgroundColor: 'var(--bg-primary)',
+            borderRadius: '12px',
+            border: '1px solid var(--hairline)',
+            padding: '16px',
           }}>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '2px' }}>
-                Pose-Locked Auto Capture
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Takes photo automatically once you sustain the pose for 2 seconds.
-              </div>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+              Mobility preference
             </div>
-            <input
-              type="checkbox"
-              checked={preferences.autoCaptureOnMatch}
-              onChange={(e) => update('autoCaptureOnMatch', e.target.checked)}
-              style={{ width: '20px', height: '20px', accentColor: '#3b82f6', cursor: 'pointer' }}
-            />
-          </div>
-
-          {/* Save Front-Camera Selfies Mirrored */}
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '2px' }}>
-                Save Front-Camera Selfies Mirrored
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Saves the captured selfie photo as seen in the mirrored preview (default on).
-              </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              Prioritize seated or low-movement pose suggestions.
             </div>
-            <input
-              type="checkbox"
-              checked={preferences.saveMirroredSelfie !== false}
-              onChange={(e) => update('saveMirroredSelfie', e.target.checked)}
-              style={{ width: '20px', height: '20px', accentColor: '#3b82f6', cursor: 'pointer' }}
-            />
-          </div>
-
-          {/* High Contrast Mode */}
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '2px' }}>
-                High-Contrast Visual Overlays
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Amplifies skeleton brightness and line thickness for outdoor sunlight.
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              checked={preferences.highContrast}
-              onChange={(e) => update('highContrast', e.target.checked)}
-              style={{ width: '20px', height: '20px', accentColor: '#3b82f6', cursor: 'pointer' }}
-            />
-          </div>
-
-          {/* Accessibility & Mobility Preference */}
-          <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
-          }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '4px' }}>
-              Mobility & Pose Filter
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
-              Focus recommendations on seated or low-movement poses if preferred.
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {(['All', 'Seated Only', 'Gentle / Low Movement'] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => update('preferredMobility', m)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    backgroundColor: preferences.preferredMobility === m ? '#3b82f6' : 'rgba(255, 255, 255, 0.05)',
-                    color: preferences.preferredMobility === m ? '#ffffff' : 'var(--text-secondary)',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  {m}
-                </button>
-              ))}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {(['All', 'Seated Only', 'Gentle / Low Movement'] as const).map((m) => {
+                const isSelected = preferences.preferredMobility === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => update('preferredMobility', m)}
+                    className={`pm-chip ${isSelected ? 'active' : ''}`}
+                    style={{ height: '32px', padding: '0 12px', fontSize: '12px' }}
+                  >
+                    {m}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* AI Environment & Vision Service Configuration */}
+          {/* Optional Gemini Key */}
           <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
+            backgroundColor: 'var(--bg-primary)',
+            borderRadius: '12px',
+            border: '1px solid var(--hairline)',
+            padding: '16px',
           }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', marginBottom: '4px' }}>
-              Optional Google Gemini Vision API Key
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+              Optional Google Gemini API key
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-              The application runs 100% on-device with zero required keys. Optionally enter a Gemini API key to enable cloud multimodal scene understanding.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              PoseMate runs on-device by default. Add a Gemini key only if you want cloud scene analysis.
             </p>
             <input
               type="password"
-              placeholder="AIzaSy... (leave blank for local on-device AI)"
+              placeholder="Gemini API key"
               defaultValue={localStorage.getItem('posemate_gemini_key') || ''}
               onChange={(e) => {
                 const val = e.target.value.trim();
@@ -292,36 +245,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }}
               style={{
                 width: '100%',
-                backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-md)',
-                padding: '8px 12px',
-                color: '#ffffff',
+                height: '36px',
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--hairline)',
+                borderRadius: '8px',
+                padding: '0 12px',
+                color: 'var(--text-primary)',
                 fontSize: '13px',
               }}
             />
           </div>
 
-          {/* Custom OpenAI-compatible / Ollama / Gemini Chat Provider Configuration */}
+          {/* Custom Chat Endpoint */}
           <div style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            padding: '14px',
+            backgroundColor: 'var(--bg-primary)',
+            borderRadius: '12px',
+            border: '1px solid var(--hairline)',
+            padding: '16px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <Bot size={16} color="#38bdf8" />
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
-                Optional Custom AI Assistant Endpoint
+              <Bot size={16} strokeWidth={1.5} color="var(--text-muted)" />
+              <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                Optional custom chat endpoint
               </div>
             </div>
-            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-              Connect a custom OpenAI-compatible endpoint (e.g. local Ollama at http://localhost:11434/v1, OpenRouter, or OpenAI). Leave blank to use PoseMate's offline recommender.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              Connect an OpenAI-compatible URL such as local Ollama, or leave blank for offline coaching.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <input
                 type="text"
-                placeholder="Endpoint URL (e.g. http://localhost:11434/v1)"
+                placeholder="Endpoint URL (for example http://localhost:11434/v1)"
                 defaultValue={customChatProvider.getConfig().endpoint || ''}
                 onChange={(e) => {
                   const cfg = customChatProvider.getConfig();
@@ -329,17 +283,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '8px 12px',
-                  color: '#ffffff',
+                  height: '36px',
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--hairline)',
+                  borderRadius: '8px',
+                  padding: '0 12px',
+                  color: 'var(--text-primary)',
                   fontSize: '13px',
                 }}
               />
               <input
                 type="password"
-                placeholder="API Key (stored locally in browser only)"
+                placeholder="API key (stored locally in browser)"
                 defaultValue={customChatProvider.getConfig().apiKey || ''}
                 onChange={(e) => {
                   const cfg = customChatProvider.getConfig();
@@ -347,41 +302,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '8px 12px',
-                  color: '#ffffff',
+                  height: '36px',
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--hairline)',
+                  borderRadius: '8px',
+                  padding: '0 12px',
+                  color: 'var(--text-primary)',
                   fontSize: '13px',
                 }}
               />
             </div>
           </div>
 
-          {/* Privacy & Security Card */}
+          {/* Privacy */}
           <div style={{
-            backgroundColor: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            borderRadius: 'var(--radius-md)',
-            padding: '14px',
+            backgroundColor: 'var(--positive-subtle)',
+            border: '1px solid var(--positive-border)',
+            borderRadius: '12px',
+            padding: '16px',
             display: 'flex',
             gap: '12px',
           }}>
-            <ShieldCheck size={22} color="#10b981" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <ShieldCheck size={18} strokeWidth={1.5} color="var(--positive)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#34d399', marginBottom: '2px' }}>
-                100% On-Device Privacy Guaranteed
+              <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--positive)', marginBottom: '2px' }}>
+                On-device processing
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
-                Your camera video stream and photos are processed strictly inside your device browser via local WebAssembly. No video footage is ever uploaded to external cloud servers.
+              <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                Your camera stream and photos are processed locally in your browser via WebAssembly unless you configure an optional external key above.
               </p>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end' }}>
-          <button onClick={onClose} className="btn-primary" style={{ padding: '8px 24px', fontSize: '13px' }}>
+        <div style={{ padding: '16px 20px', borderTop: '1px solid var(--hairline)', display: 'flex', justifyContent: 'flex-end', backgroundColor: 'var(--bg-deep)' }}>
+          <button type="button" onClick={onClose} className="btn-primary">
             Done
           </button>
         </div>

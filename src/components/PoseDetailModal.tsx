@@ -5,12 +5,12 @@ import {
   Compass,
   CheckCircle,
   ShieldAlert,
-  Sparkles,
   Smartphone,
   Eye,
   Smile,
   Hand,
   Footprints,
+  Lightbulb,
 } from 'lucide-react';
 import { PoseItem } from '../types';
 import { PoseVisualizer } from './PoseVisualizer';
@@ -40,8 +40,7 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 100,
-        backgroundColor: 'rgba(0, 0, 0, 0.82)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: 'var(--bg-scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -53,79 +52,66 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`Pose Details: ${pose.name}`}
+        aria-label={`Pose details: ${pose.name}`}
         style={{
-          backgroundColor: '#0c101d',
-          border: '1px solid var(--border-medium)',
-          borderRadius: 'var(--radius-lg)',
+          backgroundColor: 'var(--bg-card)',
+          border: '1px solid var(--hairline-strong)',
+          borderRadius: '16px',
           width: '100%',
-          maxWidth: '740px',
+          maxWidth: '760px',
           maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9)',
+          boxShadow: 'var(--shadow-float)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
+        {/* Header */}
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid var(--border-subtle)',
+            borderBottom: '1px solid var(--hairline)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: 'rgba(255, 255, 255, 0.02)',
+            gap: '12px',
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span
-                style={{
-                  fontSize: '11px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  fontWeight: 700,
-                  color: 'var(--accent-blue)',
-                }}
-              >
-                {pose.category} • {pose.difficulty}
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-muted)' }}>
+              <span>{pose.category}</span>
+              <span>·</span>
+              <span>{pose.difficulty}</span>
               {pose.shotType && (
-                <span
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                    color: '#93c5fd',
-                  }}
-                >
-                  {pose.shotType}
-                </span>
+                <>
+                  <span>·</span>
+                  <span style={{ color: 'var(--accent)' }}>{pose.shotType}</span>
+                </>
               )}
             </div>
-            <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#ffffff', marginTop: '2px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginTop: '4px' }}>
               {pose.name}
             </h2>
           </div>
+
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close pose details"
             style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-raised)',
+              border: '1px solid var(--hairline)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--text-secondary)',
-              cursor: 'pointer',
             }}
           >
-            <X size={18} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -136,295 +122,170 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '20px',
+            gap: '24px',
           }}
         >
-          {/* Top Hero: Realistic Human Photography Reference Showcase */}
+          {/* Top Hero */}
           <div
+            className="pm-detail-hero"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(240px, 300px) 1fr',
-              gap: '18px',
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px',
-              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-primary)',
+              borderRadius: '12px',
+              padding: '12px',
+              border: '1px solid var(--hairline)',
             }}
           >
-            {/* Realistic Photo Frame */}
             <div
               style={{
                 height: '280px',
-                borderRadius: '10px',
+                borderRadius: '8px',
                 overflow: 'hidden',
                 position: 'relative',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
               }}
             >
               <PoseVisualizer
                 pose={pose}
                 imageUrl={pose.referenceImage}
-                accentColor={pose.accentColor || '#38bdf8'}
-                badgeText={pose.shotType || 'Realistic Model Reference'}
+                accentColor={pose.accentColor}
               />
             </div>
 
-            {/* Description & Vibe */}
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div
-                style={{
-                  fontSize: '14px',
-                  color: '#38bdf8',
-                  fontWeight: 700,
-                  marginBottom: '6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Sparkles size={16} />
-                <span>"{pose.vibe}"</span>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4px' }}>
+              <div style={{ fontSize: '13px', color: 'var(--accent)', fontWeight: 500, marginBottom: '8px' }}>
+                {pose.vibe}
               </div>
-              <p
-                style={{
-                  fontSize: '14px',
-                  color: 'var(--text-secondary)',
-                  lineHeight: '1.55',
-                  marginBottom: '14px',
-                }}
-              >
+              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '16px' }}>
                 {pose.description}
               </p>
 
-              {/* Environment Match Reason */}
               {pose.environmentMatchReason && (
                 <div
                   style={{
-                    padding: '10px 12px',
+                    padding: '12px',
                     borderRadius: '8px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
+                    backgroundColor: 'var(--positive-subtle)',
+                    border: '1px solid var(--positive-border)',
                     marginBottom: '12px',
                   }}
                 >
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#34d399',
-                      textTransform: 'uppercase',
-                      display: 'block',
-                      marginBottom: '2px',
-                    }}
-                  >
-                    Why this matches your environment:
-                  </span>
-                  <p style={{ fontSize: '13px', color: '#d1fae5', margin: 0 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--positive)', marginBottom: '2px' }}>
+                    Why this fits your scene
+                  </div>
+                  <p style={{ fontSize: '13px', color: 'var(--text-primary)', margin: 0 }}>
                     {pose.environmentMatchReason}
                   </p>
                 </div>
               )}
 
-              {/* Tags */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 {pose.styles.map((st) => (
                   <span
                     key={st}
+                    className="mono-num"
                     style={{
-                      fontSize: '11px',
-                      padding: '3px 8px',
-                      borderRadius: '4px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                      fontSize: '12px',
+                      padding: '2px 8px',
+                      borderRadius: '6px',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--hairline)',
                       color: 'var(--text-muted)',
                     }}
                   >
-                    #{st}
+                    {st}
                   </span>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Section: Head & Facial Expression */}
+          {/* Head & Expression */}
           <div>
-            <h3
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#f8fafc',
-                marginBottom: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <Eye size={16} color="#38bdf8" />
-              Facial Expression & Head Direction
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Eye size={16} strokeWidth={1.5} color="var(--text-muted)" />
+              <span>Head and expression</span>
             </h3>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '10px',
-              }}
-            >
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <Eye size={13} color="#93c5fd" />
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                    Head Direction & Gaze
-                  </span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px' }}>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                  <Eye size={14} strokeWidth={1.5} color="var(--accent)" />
+                  <span>Head direction & gaze</span>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   {pose.headDirection || pose.bodyArrangement.head}
                 </p>
               </div>
 
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <Smile size={13} color="#93c5fd" />
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                    Facial Expression
-                  </span>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                  <Smile size={14} strokeWidth={1.5} color="var(--accent)" />
+                  <span>Facial expression</span>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                  {pose.facialExpression || 'Natural, confident, and relaxed jaw with soft eyes.'}
+                  {pose.facialExpression || 'Natural, relaxed jaw with soft eyes.'}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Section: Step-by-Step Hands & Legs Positioning */}
+          {/* Body, Hands & Legs */}
           <div>
-            <h3
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#f8fafc',
-                marginBottom: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <CheckCircle size={16} color="#10b981" />
-              Body, Hands & Legs Positioning
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle size={16} strokeWidth={1.5} color="var(--text-muted)" />
+              <span>Body, hands, and stance</span>
             </h3>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '10px',
-              }}
-            >
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <Hand size={13} color="#93c5fd" />
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                    Hands & Arms
-                  </span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '8px' }}>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                  <Hand size={14} strokeWidth={1.5} color="var(--accent)" />
+                  <span>Hands & arms</span>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   {pose.handPosition || pose.bodyArrangement.armsAndHands}
                 </p>
               </div>
 
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                  <Footprints size={13} color="#93c5fd" />
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                    Legs & Feet
-                  </span>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                  <Footprints size={14} strokeWidth={1.5} color="var(--accent)" />
+                  <span>Legs & feet</span>
                 </div>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   {pose.legPosition || pose.bodyArrangement.legsAndFeet}
                 </p>
               </div>
 
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                  Shoulders & Torso
-                </span>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                  Shoulders & torso
+                </div>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   {pose.bodyArrangement.shoulders}
                 </p>
               </div>
 
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase' }}>
-                  Weight Distribution
-                </span>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--hairline)' }}>
+                <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                  Weight distribution
+                </div>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                   {pose.bodyArrangement.weightDistribution}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Section: Camera Angle, Distance & Framing Advice */}
+          {/* Camera Framing */}
           <div>
-            <h3
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#f8fafc',
-                marginBottom: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <Smartphone size={16} color="#3b82f6" />
-              Camera Distance & Framing Instructions
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Smartphone size={16} strokeWidth={1.5} color="var(--text-muted)" />
+              <span>Camera distance and framing</span>
             </h3>
             <div
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-subtle)',
-                padding: '14px',
+                backgroundColor: 'var(--bg-primary)',
+                borderRadius: '12px',
+                border: '1px solid var(--hairline)',
+                padding: '16px',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                 gap: '12px',
@@ -432,67 +293,32 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
               }}
             >
               <div>
-                <strong style={{ color: '#ffffff', display: 'block', marginBottom: '2px' }}>
-                  Camera Angle:
-                </strong>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {pose.cameraAngle || pose.cameraAdvice.angle}
-                </span>
+                <div style={{ color: 'var(--text-primary)', fontWeight: 500, marginBottom: '2px' }}>Camera angle</div>
+                <span style={{ color: 'var(--text-secondary)' }}>{pose.cameraAngle || pose.cameraAdvice.angle}</span>
               </div>
               <div>
-                <strong style={{ color: '#ffffff', display: 'block', marginBottom: '2px' }}>
-                  Shooting Distance:
-                </strong>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {pose.cameraDistance || pose.cameraAdvice.distance}
-                </span>
+                <div style={{ color: 'var(--text-primary)', fontWeight: 500, marginBottom: '2px' }}>Shooting distance</div>
+                <span style={{ color: 'var(--text-secondary)' }}>{pose.cameraDistance || pose.cameraAdvice.distance}</span>
               </div>
               <div>
-                <strong style={{ color: '#ffffff', display: 'block', marginBottom: '2px' }}>
-                  Tripod Setup:
-                </strong>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {pose.cameraAdvice.tripodSetup}
-                </span>
+                <div style={{ color: 'var(--text-primary)', fontWeight: 500, marginBottom: '2px' }}>Tripod setup</div>
+                <span style={{ color: 'var(--text-secondary)' }}>{pose.cameraAdvice.tripodSetup}</span>
               </div>
               <div>
-                <strong style={{ color: '#ffffff', display: 'block', marginBottom: '2px' }}>
-                  Framing & Composition:
-                </strong>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {pose.cameraAdvice.framing}
-                </span>
+                <div style={{ color: 'var(--text-primary)', fontWeight: 500, marginBottom: '2px' }}>Framing</div>
+                <span style={{ color: 'var(--text-secondary)' }}>{pose.cameraAdvice.framing}</span>
               </div>
             </div>
           </div>
 
-          {/* Section: Photography Tips */}
+          {/* Photography Tips */}
           {pose.photographyTips && pose.photographyTips.length > 0 && (
             <div>
-              <h3
-                style={{
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  color: '#38bdf8',
-                  marginBottom: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <Sparkles size={16} color="#38bdf8" />
-                Pro Photography Tips
+              <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Lightbulb size={16} strokeWidth={1.5} color="var(--accent)" />
+                <span>Photography notes</span>
               </h3>
-              <ul
-                style={{
-                  paddingLeft: '20px',
-                  fontSize: '13px',
-                  color: 'var(--text-secondary)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '6px',
-                }}
-              >
+              <ul style={{ paddingLeft: '20px', fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {pose.photographyTips.map((tip, i) => (
                   <li key={i}>{tip}</li>
                 ))}
@@ -500,32 +326,13 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
             </div>
           )}
 
-          {/* Section: Common Mistakes & Traps */}
+          {/* Common Mistakes */}
           <div>
-            <h3
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: '#f87171',
-                marginBottom: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <ShieldAlert size={16} color="#ef4444" />
-              Common Mistakes to Avoid
+            <h3 style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ShieldAlert size={16} strokeWidth={1.5} color="var(--negative)" />
+              <span>Common mistakes to avoid</span>
             </h3>
-            <ul
-              style={{
-                paddingLeft: '20px',
-                fontSize: '13px',
-                color: 'var(--text-secondary)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-              }}
-            >
+            <ul style={{ paddingLeft: '20px', fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {pose.commonMistakes.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}
@@ -533,37 +340,34 @@ export const PoseDetailModal: React.FC<PoseDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer CTA */}
+        {/* Footer CTA */}
         <div
           style={{
             padding: '16px 20px',
-            borderTop: '1px solid var(--border-subtle)',
+            borderTop: '1px solid var(--hairline)',
             display: 'flex',
             gap: '12px',
-            backgroundColor: 'rgba(9, 12, 19, 0.95)',
+            backgroundColor: 'var(--bg-deep)',
           }}
         >
           {onOpenTripodGuide && (
-            <button
-              onClick={onOpenTripodGuide}
-              className="btn-secondary"
-              style={{ padding: '12px 16px' }}
-            >
-              <Compass size={16} />
-              <span>Tripod Guide</span>
+            <button type="button" onClick={onOpenTripodGuide} className="btn-secondary">
+              <Compass size={16} strokeWidth={1.5} />
+              <span>Tripod guide</span>
             </button>
           )}
 
           <button
+            type="button"
             onClick={() => {
               onSelectPose(pose);
               onClose();
             }}
             className="btn-primary"
-            style={{ flex: 1, padding: '12px' }}
+            style={{ flex: 1 }}
           >
-            <Camera size={18} />
-            <span>Launch Live Pose Coach with this Pose</span>
+            <Camera size={16} strokeWidth={1.5} />
+            <span>Open in live coach</span>
           </button>
         </div>
       </div>

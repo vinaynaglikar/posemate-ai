@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Bookmark, Trash2, Download, Eye, Sparkles, Camera } from 'lucide-react';
+import { Image, Bookmark, Trash2, Download, Eye, Camera } from 'lucide-react';
 import { CapturedPhoto, PoseItem } from '../types';
 import { POSE_DATABASE } from '../data/poses';
 import { PoseCard } from './PoseCard';
@@ -30,58 +30,49 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   const favoritePoses = POSE_DATABASE.filter((p) => favorites.includes(p.id));
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-      {/* Sub-Tabs: Photos vs Favorites */}
+    <div style={{ padding: '24px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
+      {/* Sub-Tabs */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        borderBottom: '1px solid var(--border-subtle)',
+        flexWrap: 'wrap',
+        gap: '12px',
+        borderBottom: '1px solid var(--hairline)',
         paddingBottom: '16px',
         marginBottom: '24px',
       }}>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button
+            type="button"
             onClick={() => setActiveSubTab('photos')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '14px',
-              fontWeight: 600,
-              backgroundColor: activeSubTab === 'photos' ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
-              color: activeSubTab === 'photos' ? '#ffffff' : 'var(--text-secondary)',
-              border: activeSubTab === 'photos' ? '1px solid #3b82f6' : '1px solid transparent',
-            }}
+            className={`pm-chip ${activeSubTab === 'photos' ? 'active' : ''}`}
+            style={{ height: '36px', padding: '0 14px' }}
           >
-            <Image size={16} />
-            <span>Captured Photos ({photos.length})</span>
+            <Image size={16} strokeWidth={1.5} color={activeSubTab === 'photos' ? 'var(--accent)' : 'var(--text-muted)'} />
+            <span>Captured photos</span>
+            <span className="mono-num" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {photos.length}
+            </span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveSubTab('favorites')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              borderRadius: 'var(--radius-md)',
-              fontSize: '14px',
-              fontWeight: 600,
-              backgroundColor: activeSubTab === 'favorites' ? 'rgba(236, 72, 153, 0.2)' : 'transparent',
-              color: activeSubTab === 'favorites' ? '#ffffff' : 'var(--text-secondary)',
-              border: activeSubTab === 'favorites' ? '1px solid #ec4899' : '1px solid transparent',
-            }}
+            className={`pm-chip ${activeSubTab === 'favorites' ? 'active' : ''}`}
+            style={{ height: '36px', padding: '0 14px' }}
           >
-            <Bookmark size={16} />
-            <span>Saved Poses ({favoritePoses.length})</span>
+            <Bookmark size={16} strokeWidth={1.5} color={activeSubTab === 'favorites' ? 'var(--accent)' : 'var(--text-muted)'} />
+            <span>Saved poses</span>
+            <span className="mono-num" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {favoritePoses.length}
+            </span>
           </button>
         </div>
 
         {activeSubTab === 'photos' && photos.length > 0 && (
           <button
+            type="button"
             onClick={() => {
               if (confirm('Clear all captured photos from this browser?')) {
                 onClearAllPhotos();
@@ -91,63 +82,67 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
+              height: '32px',
               fontSize: '12px',
-              color: '#f87171',
-              padding: '6px 12px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              fontWeight: 500,
+              color: 'var(--negative)',
+              padding: '0 12px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--negative-subtle)',
+              border: '1px solid var(--negative-border)',
             }}
           >
-            <Trash2 size={14} />
-            <span>Clear Gallery</span>
+            <Trash2 size={14} strokeWidth={1.5} />
+            <span>Clear gallery</span>
           </button>
         )}
       </div>
 
-      {/* Captured Photos View */}
+      {/* Captured Photos */}
       {activeSubTab === 'photos' && (
         <>
           {photos.length === 0 ? (
             <div style={{
               textAlign: 'center',
-              padding: '60px 20px',
-              backgroundColor: 'rgba(255, 255, 255, 0.02)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px dashed var(--border-subtle)',
+              padding: '56px 24px',
+              backgroundColor: 'var(--bg-card)',
+              borderRadius: '12px',
+              border: '1px solid var(--hairline)',
             }}>
               <div style={{
-                width: '60px',
-                height: '60px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                width: '48px',
+                height: '48px',
+                borderRadius: '8px',
+                backgroundColor: 'var(--bg-raised)',
+                border: '1px solid var(--hairline)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: '16px',
               }}>
-                <Camera size={28} color="var(--text-muted)" />
+                <Camera size={20} strokeWidth={1.5} color="var(--text-muted)" />
               </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', marginBottom: '8px' }}>
-                No Captured Photos Yet
+              <h3 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
+                No captured photos yet
               </h3>
-              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '400px', margin: '0 auto 20px' }}>
-                Open the Live Camera Coach, align your body with a target pose, and take your first photograph!
+              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '380px', margin: '0 auto' }}>
+                Open Live coach, align with a target pose, and capture a shot to review it here.
               </p>
             </div>
           ) : (
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-              gap: '18px',
+              gap: '16px',
             }}>
               {photos.map((item) => (
-                <div
+                <article
                   key={item.id}
                   style={{
                     backgroundColor: 'var(--bg-card)',
-                    borderRadius: 'var(--radius-md)',
-                    overflow: 'hidden',
-                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '16px',
+                    padding: '8px',
+                    border: '1px solid var(--hairline)',
                     display: 'flex',
                     flexDirection: 'column',
                   }}
@@ -155,8 +150,9 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   <div
                     onClick={() => onViewPhotoCritic(item)}
                     style={{
-                      height: '240px',
-                      backgroundColor: '#05070b',
+                      height: '232px',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--bg-deep)',
                       position: 'relative',
                       cursor: 'pointer',
                       overflow: 'hidden',
@@ -164,63 +160,64 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                   >
                     <img
                       src={item.thumbnailUrl || item.dataUrl}
-                      alt={item.poseName || 'Captured Pose'}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      alt={item.poseName || 'Captured pose'}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
 
-                    {/* AI Score Badge */}
                     {item.criticResult && (
-                      <div style={{
-                        position: 'absolute',
-                        top: '10px',
-                        left: '10px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                        backdropFilter: 'blur(6px)',
-                        borderRadius: 'var(--radius-full)',
-                        padding: '3px 10px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: '#34d399',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        border: '1px solid rgba(16, 185, 129, 0.4)',
-                      }}>
-                        <Sparkles size={12} />
-                        <span>{item.criticResult.overallScore}/100</span>
+                      <div
+                        className="mono-num"
+                        style={{
+                          position: 'absolute',
+                          top: '8px',
+                          left: '8px',
+                          backgroundColor: 'var(--bg-hud)',
+                          borderRadius: '6px',
+                          padding: '2px 8px',
+                          fontSize: '12px',
+                          fontWeight: 500,
+                          color: 'var(--positive)',
+                          border: '1px solid var(--positive-border)',
+                        }}
+                      >
+                        {item.criticResult.overallScore}/100
                       </div>
                     )}
                   </div>
 
-                  <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
-                        {item.poseName || 'Custom Shot'}
+                  <div style={{ padding: '12px 8px 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.poseName || 'Custom shot'}
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <div className="mono-num" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                         {new Date(item.timestamp).toLocaleDateString()}
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '6px' }}>
+                    <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
                       <button
+                        type="button"
                         onClick={() => onViewPhotoCritic(item)}
                         style={{
                           width: '32px',
                           height: '32px',
                           borderRadius: '8px',
-                          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                          backgroundColor: 'var(--bg-raised)',
+                          border: '1px solid var(--hairline)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#60a5fa',
+                          color: 'var(--text-primary)',
                         }}
-                        title="View AI Critique"
+                        title="Open Photo Critic"
+                        aria-label="Open Photo Critic"
                       >
-                        <Eye size={15} />
+                        <Eye size={15} strokeWidth={1.5} />
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           const a = document.createElement('a');
                           a.href = item.dataUrl;
@@ -231,62 +228,67 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                           width: '32px',
                           height: '32px',
                           borderRadius: '8px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                          backgroundColor: 'var(--bg-primary)',
+                          border: '1px solid var(--hairline)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           color: 'var(--text-secondary)',
                         }}
                         title="Download"
+                        aria-label="Download photo"
                       >
-                        <Download size={15} />
+                        <Download size={15} strokeWidth={1.5} />
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => onDeletePhoto(item.id)}
                         style={{
                           width: '32px',
                           height: '32px',
                           borderRadius: '8px',
-                          backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                          backgroundColor: 'var(--bg-primary)',
+                          border: '1px solid var(--hairline)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#f87171',
+                          color: 'var(--negative)',
                         }}
                         title="Delete"
+                        aria-label="Delete photo"
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={15} strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
         </>
       )}
 
-      {/* Saved Favorite Poses View */}
+      {/* Saved Poses */}
       {activeSubTab === 'favorites' && (
         <>
           {favoritePoses.length === 0 ? (
             <div style={{
               textAlign: 'center',
-              padding: '60px 20px',
-              backgroundColor: 'rgba(255, 255, 255, 0.02)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px dashed var(--border-subtle)',
+              padding: '56px 24px',
+              backgroundColor: 'var(--bg-card)',
+              borderRadius: '12px',
+              border: '1px solid var(--hairline)',
             }}>
               <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                You haven't bookmarked any favorite poses yet. Click the bookmark icon on any pose in the library!
+                No saved poses yet. Bookmark any pose in the library to keep it here.
               </p>
             </div>
           ) : (
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '18px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(276px, 1fr))',
+              gap: '16px',
             }}>
               {favoritePoses.map((pose) => (
                 <PoseCard

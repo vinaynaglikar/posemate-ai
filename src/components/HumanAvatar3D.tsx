@@ -5,7 +5,7 @@ import { AvatarRig } from '../services/AvatarRig';
 import { AvatarDisplayMode, AvatarTheme, BodySilhouette, CameraViewPreset, JointFeedbackMap, PhotographyPose3D } from '../types/avatar3D';
 import { LandmarkPoint } from '../types';
 import { poseMotionTracker } from '../services/poseMotionTracker';
-import { RotateCw, Eye, Sparkles, User, Palette, Layers } from 'lucide-react';
+import { RotateCw, Eye, User, Palette, Layers } from 'lucide-react';
 
 export interface HumanAvatar3DProps {
   pose?: PhotographyPose3D | null;
@@ -385,18 +385,15 @@ export const HumanAvatar3D: React.FC<HumanAvatar3DProps> = ({
             gap: '6px',
             padding: '4px 10px',
             borderRadius: '6px',
-            backgroundColor: displayMode === 'mirror-live' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(8px)',
-            border: displayMode === 'mirror-live' ? '1px solid rgba(16, 185, 129, 0.5)' : '1px solid rgba(56, 189, 248, 0.3)',
-            color: displayMode === 'mirror-live' ? '#34d399' : '#38bdf8',
-            fontSize: '11px',
-            fontWeight: 700,
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
+            backgroundColor: 'var(--bg-hud)',
+            border: displayMode === 'mirror-live' ? '1px solid var(--positive-border)' : '1px solid var(--hairline-strong)',
+            color: displayMode === 'mirror-live' ? 'var(--positive)' : 'var(--text-secondary)',
+            fontSize: '12px',
+            fontWeight: 500,
           }}
         >
-          {displayMode === 'mirror-live' ? <User size={13} /> : <Sparkles size={13} />}
-          <span>{displayMode === 'mirror-live' ? 'Live Motion Mirror' : '3D Human Avatar'}</span>
+          <User size={14} strokeWidth={1.5} />
+          <span>{displayMode === 'mirror-live' ? 'Live mirror' : '3D figure'}</span>
         </div>
 
         {displayMode === 'target-pose' && pose && (
@@ -404,40 +401,37 @@ export const HumanAvatar3D: React.FC<HumanAvatar3DProps> = ({
             style={{
               padding: '4px 10px',
               borderRadius: '6px',
-              backgroundColor: 'rgba(0, 0, 0, 0.6)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#ffffff',
-              fontSize: '11px',
-              fontWeight: 600,
+              backgroundColor: 'var(--bg-hud)',
+              border: '1px solid var(--hairline)',
+              color: 'var(--text-primary)',
+              fontSize: '12px',
+              fontWeight: 500,
             }}
           >
             {pose.name}
           </div>
         )}
 
-        {/* Quick Mode Toggle if enabled */}
         {onDisplayModeChange && (
           <button
+            type="button"
             onClick={() => onDisplayModeChange(displayMode === 'target-pose' ? 'mirror-live' : 'target-pose')}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              padding: '4px 8px',
+              padding: '4px 10px',
               borderRadius: '6px',
-              backgroundColor: displayMode === 'mirror-live' ? '#065f46' : 'rgba(2, 132, 199, 0.3)',
-              border: displayMode === 'mirror-live' ? '1px solid #10b981' : '1px solid #0284c7',
-              color: '#ffffff',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
+              backgroundColor: 'var(--bg-raised)',
+              border: displayMode === 'mirror-live' ? '1px solid var(--positive-border)' : '1px solid var(--hairline-strong)',
+              color: 'var(--text-primary)',
+              fontSize: '12px',
+              fontWeight: 500,
             }}
-            title={displayMode === 'target-pose' ? 'Switch to Mirror My Motion' : 'Switch back to Target Pose'}
+            title={displayMode === 'target-pose' ? 'Switch to live motion mirror' : 'Switch back to target pose'}
           >
-            <User size={12} />
-            <span>{displayMode === 'target-pose' ? 'Mirror Me' : 'Target Pose'}</span>
+            <User size={14} strokeWidth={1.5} />
+            <span>{displayMode === 'target-pose' ? 'Mirror me' : 'Target pose'}</span>
           </button>
         )}
       </div>
@@ -452,134 +446,72 @@ export const HumanAvatar3D: React.FC<HumanAvatar3DProps> = ({
             transform: 'translateX(-50%)',
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '6px 10px',
-            borderRadius: '24px',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            backdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            gap: '4px',
+            padding: '4px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-hud)',
+            border: '1px solid var(--hairline-strong)',
             zIndex: 10,
             maxWidth: 'calc(100% - 24px)',
             overflowX: 'auto',
           }}
         >
-          <button
-            onClick={() => setCameraView('front')}
-            style={{
-              padding: '4px 9px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: activePreset === 'front' ? '#ffffff' : '#94a3b8',
-              backgroundColor: activePreset === 'front' ? '#0284c7' : 'transparent',
-              transition: 'all 0.2s',
-            }}
-            title="Front Angle"
-          >
-            Front
-          </button>
+          {(
+            [
+              { id: 'front', label: 'Front', title: 'Front angle' },
+              { id: 'threeQuarterLeft', label: '3/4', title: 'Three-quarter angle' },
+              { id: 'sideLeft', label: 'Profile', title: 'Side profile' },
+              { id: 'back', label: 'Back', title: 'Back angle' },
+              { id: 'topDown', label: 'High', title: 'High angle shot' },
+            ] as const
+          ).map((item) => {
+            const isActive = activePreset === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCameraView(item.id)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  backgroundColor: isActive ? 'var(--bg-raised)' : 'transparent',
+                  border: isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
+                }}
+                title={item.title}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+
+          <div style={{ width: '1px', height: '14px', backgroundColor: 'var(--hairline-strong)', margin: '0 2px' }} />
 
           <button
-            onClick={() => setCameraView('threeQuarterLeft')}
-            style={{
-              padding: '4px 9px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: activePreset === 'threeQuarterLeft' ? '#ffffff' : '#94a3b8',
-              backgroundColor: activePreset === 'threeQuarterLeft' ? '#0284c7' : 'transparent',
-              transition: 'all 0.2s',
-            }}
-            title="3/4 Angle (Default)"
-          >
-            3/4 View
-          </button>
-
-          <button
-            onClick={() => setCameraView('sideLeft')}
-            style={{
-              padding: '4px 9px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: activePreset === 'sideLeft' ? '#ffffff' : '#94a3b8',
-              backgroundColor: activePreset === 'sideLeft' ? '#0284c7' : 'transparent',
-              transition: 'all 0.2s',
-            }}
-            title="Side Profile"
-          >
-            Profile
-          </button>
-
-          <button
-            onClick={() => setCameraView('back')}
-            style={{
-              padding: '4px 9px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: activePreset === 'back' ? '#ffffff' : '#94a3b8',
-              backgroundColor: activePreset === 'back' ? '#0284c7' : 'transparent',
-              transition: 'all 0.2s',
-            }}
-            title="Back Angle"
-          >
-            Back
-          </button>
-
-          <button
-            onClick={() => setCameraView('topDown')}
-            style={{
-              padding: '4px 9px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: activePreset === 'topDown' ? '#ffffff' : '#94a3b8',
-              backgroundColor: activePreset === 'topDown' ? '#0284c7' : 'transparent',
-              transition: 'all 0.2s',
-            }}
-            title="High Angle Shot"
-          >
-            High
-          </button>
-
-          <div style={{ width: '1px', height: '14px', backgroundColor: 'rgba(255, 255, 255, 0.2)', margin: '0 2px' }} />
-
-          <button
+            type="button"
             onClick={handleResetCamera}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
               padding: '4px 8px',
-              borderRadius: '16px',
-              fontSize: '11px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-              color: '#38bdf8',
-              backgroundColor: 'rgba(56, 189, 248, 0.15)',
-              transition: 'all 0.2s',
+              borderRadius: '6px',
+              fontSize: '12px',
+              fontWeight: 500,
+              color: 'var(--text-secondary)',
+              backgroundColor: 'transparent',
             }}
-            title="Reset Camera Angle"
+            title="Reset camera angle"
           >
-            <RotateCw size={11} />
+            <RotateCw size={12} strokeWidth={1.5} />
             <span>Reset</span>
           </button>
         </div>
       )}
 
-      {/* Orbit Tip helper badge */}
+      {/* Orbit Tip */}
       {interactive && (
         <div
           style={{
@@ -588,19 +520,18 @@ export const HumanAvatar3D: React.FC<HumanAvatar3DProps> = ({
             right: '12px',
             display: 'flex',
             alignItems: 'center',
-            gap: '5px',
-            padding: '3px 8px',
-            borderRadius: '4px',
-            backgroundColor: 'rgba(0, 0, 0, 0.55)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            color: '#94a3b8',
-            fontSize: '10px',
-            fontWeight: 500,
+            gap: '6px',
+            padding: '4px 8px',
+            borderRadius: '6px',
+            backgroundColor: 'var(--bg-hud)',
+            border: '1px solid var(--hairline)',
+            color: 'var(--text-muted)',
+            fontSize: '11px',
             pointerEvents: 'none',
           }}
         >
-          <Eye size={12} color="#38bdf8" />
-          <span>Drag 360° • Pinch to Zoom</span>
+          <Eye size={14} strokeWidth={1.5} />
+          <span>Drag to orbit</span>
         </div>
       )}
     </div>
